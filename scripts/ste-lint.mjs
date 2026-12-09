@@ -69,7 +69,8 @@ function countMatches(text, re) {
 
 function splitSentences(prose) {
 	return prose
-		.split(/(?<=[.!?])\s+|\n+/)
+		.split(/(?<=[.!?])["'”’]?\s+|\n+/)
+		.flatMap((s) => s.split(/(?<=[.!?])["'”’]?\s*\*+\s*/))
 		.map((s) => s.replace(/\s+/g, ' ').replace(/^\s*(?:[-*+]|\d+\.|>+)\s*/, '').trim())
 		.filter(Boolean);
 }
