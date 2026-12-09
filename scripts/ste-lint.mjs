@@ -42,6 +42,9 @@ function stripNonProse(text) {
 	out = out.replace(/\$\$[\s\S]*?\$\$/g, ' ');
 	out = out.replace(/\$[^$\n]*\$/g, ' ');
 	out = out.replace(/<[^>]+>/g, ' ');
+	// Markdown link and image targets, and bare URLs, are payload.
+	out = out.replace(/\]\(([^)]+)\)/g, '] ');
+	out = out.replace(/https?:\/\/\S+/g, ' ');
 	// Product and tool names that contain a flagged word.
 	out = out.replace(/lm-evaluation-harness/g, 'LLMEVAL');
 	return out;

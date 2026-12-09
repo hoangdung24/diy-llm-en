@@ -3,22 +3,22 @@ title: "Chapter 5: Attention Improvements and Mixture of Experts"
 description: "Top-K routing, load balancing, expert parallelism, and the DeepSeekMoE design."
 ---
 
-Since the 2017 proposal of "Attention Is All You Need," the Transformer has gradually become the core mechanism of modern LLMs. However, as parameter scale and context windows continue to expand, the original Transformer architecture faces growing bottlenecks in computational complexity, memory overhead, and model capacity. Recent research has mainly focused on two directions:
+The paper "Attention Is All You Need" appeared in 2017. Since then, the Transformer became the core mechanism of modern LLMs. Parameter scale and context windows keep growing. The original Transformer architecture now meets more bottlenecks in computational complexity, memory overhead, and model capacity. Recent research focuses on two directions:
 
-- **Extending context processing capability**: Efficiently handling longer sequences with limited resources. Representative works include: [FlashAttention optimizing attention kernels for GPU utilization, PagedAttention improving KV Cache memory management](ch6), MLA compressing Key-Value representations, and Hybrid Attention balancing computational efficiency with modeling capability.
-- **Expanding model capacity**: Improving expressive power with roughly constant computation. MoE achieves this by dynamically routing tokens to activate only a small number of experts, dramatically expanding parameter scale at nearly constant FLOPs — now a key architectural choice for mainstream LLMs.
+- **Extending context processing capability**: Handle longer sequences with limited resources. [FlashAttention optimizes attention kernels for GPU utilization. PagedAttention improves KV Cache memory management](ch6). MLA compresses Key-Value representations. Hybrid Attention balances computational efficiency with modeling capability.
+- **Expanding model capacity**: Improve expressive power with about the same computation. MoE routes tokens dynamically, so the model activates only a small number of experts. This method expands parameter scale at nearly constant FLOPs. MoE is now a key architectural choice for mainstream LLMs.
 
-Current scenarios like Agents, long-context reasoning, and complex Tool Use demand both long-context modeling and efficient inference simultaneously, driving continuous evolution of the two directions above.
+Agents, long-context reasoning, and complex Tool Use need long-context modeling and efficient inference at the same time. These needs drive the evolution of both directions.
 
-This chapter focuses on improvements at the Attention mechanism level, i.e., Attention Alternatives. We will start from classic attention, systematically introduce various attention variants' design philosophy and core principles, and compare them across dimensions of computational efficiency, memory overhead, and applicable scenarios.
+This chapter focuses on changes to the Attention mechanism, that is, Attention Alternatives. We start from classic attention. Then we introduce the design ideas and core principles of various attention variants. We compare them by computational efficiency, memory overhead, and applicable scenarios.
 
 ## Learning Objectives
 
-1. At the LLM architecture level, which specific techniques (attention mechanism variants, position encoding improvements, KV Cache optimization, etc.) can be used to extend context window length?
-2. Explain MoE's basic concepts and operational mechanisms including gating networks, sparse activation, and other key aspects; describe which bottlenecks in large model training and inference (e.g., computational cost, model scalability) MoE primarily addresses.
-3. Why can MoE architecture effectively improve model performance in practice? What are the fundamental reasons behind its efficiency?
+1. At the LLM architecture level, which techniques extend context window length? Consider attention mechanism variants, position encoding improvements, and KV Cache optimization.
+2. Explain MoE's basic concepts and mechanisms, including gating networks and sparse activation. Describe which bottlenecks in large model training and inference (for example, computational cost and model scalability) MoE addresses.
+3. Why does the MoE architecture improve model performance in practice? What are the fundamental reasons behind its efficiency?
 
-*Let's continue with these questions in mind!*
+*Keep these questions in mind as we continue.*
 
 ## 5.1 Attention Improvement Methods
 
@@ -27,32 +27,32 @@ This chapter focuses on improvements at the Attention mechanism level, i.e., Att
    <p>Relationship between Attention processing time and context length</p>
 </div>
 
-As context length increases, standard attention faces multiple bottlenecks:
-- Attention score matrix computation and storage grows quadratically with sequence length (complexity $O(n^2 d)$); KV Cache accumulates linearly with context, both exacerbating memory pressure and causing computation speed to drop sharply.
-- Attention score dispersion over long distances and position encoding extrapolation drift cause the model's long-text modeling ability to gradually decay — this phenomenon is particularly pronounced in deeper models.
+As context length increases, standard attention meets several bottlenecks:
+- The computation and storage of the attention score matrix grow quadratically with sequence length (complexity $O(n^2 d)$). The KV Cache grows linearly with context. Both increase memory pressure and make computation speed drop sharply.
+- Attention scores disperse over long distances. Position encoding also drifts during extrapolation. These effects make the model's long-text modeling ability decay slowly. This phenomenon is stronger in deeper models.
 
 ### 5.1.1 Hybrid Attention
 
-We first analyze the root cause of quadratic growth from standard attention's computational principles. Assuming hidden dimension $d$ and sequence length $n$, for one Transformer layer the computation flow is $\text{Softmax}(QK^\top/\sqrt{d})V$ → MLP, with time complexity:
+We first analyze the root cause of quadratic growth in standard attention. Assume hidden dimension $d$ and sequence length $n$. For one Transformer layer, the computation flow is $\text{Softmax}(QK^\top/\sqrt{d})V$ → MLP. The time complexity is:
 
 $$O(n^2 d + n^2 + n^2 d) \approx O(n^2 d)$$
 
-Standard attention grows quadratically with context length. Linear attention mechanisms (e.g., Mamba, RNN) compress history into a fixed-size hidden state:
+Standard attention grows quadratically with context length. Linear attention mechanisms (for example, Mamba and RNN) compress history into a hidden state of fixed size:
 
 $$S_t = S_{t-1} + k_t v_t^T, \quad y_t = W_t S_t$$
 
 Inference complexity: $O(n d)$.
 
-Comparing inference efficiency: standard attention accumulates KV Cache linearly with context (each new token adds one KV pair) — heavy burden for very long sequences. Linear attention's **hidden state size is fixed**, inference memory is **constant-level**, very friendly for long sequences.
+Compare the inference efficiency. Standard attention adds one KV pair for each new token, so the KV Cache grows linearly with context. This burden is heavy for very long sequences. Linear attention keeps a **hidden state of fixed size**, so the inference memory is **constant**. This property is friendly for long sequences.
 
-Why do most LLMs still primarily use standard attention?
+Why do most LLMs still use standard attention?
 
-- **Training efficiency**: Standard attention processes entire sequences in parallel via matrix operations with extremely high hardware utilization. Linear attention, while parallelizable, still lags in throughput on current hardware.
-- **Expressive power**: Standard attention enables precise global interaction between any two tokens. Linear attention compresses history into fixed states, inevitably losing fine-grained context — weaker on complex reasoning and long-distance fact retrieval.
+- **Training efficiency**: Standard attention processes whole sequences in parallel through matrix operations. It uses hardware at high utilization. Linear attention also supports parallelism, but its throughput still lags on current hardware.
+- **Expressive power**: Standard attention enables exact global interaction between any two tokens. Linear attention compresses history into fixed states. It loses fine-grained context, so it is weaker on complex reasoning and long-distance fact retrieval.
 
-Hybrid Attention combines both: using standard attention in some layers to retain global interaction, linear attention in others to reduce overall overhead.
+Hybrid Attention combines both methods. It uses standard attention in some layers to keep global interaction. It uses linear attention in other layers to reduce overall overhead.
 
-**Nemotron 3 Super**: Alternating Mamba + standard attention. Mamba handles efficient sequence modeling at linear complexity; standard attention compensates for global interaction shortfalls.
+**Nemotron 3 Super**: Alternating Mamba + standard attention. Mamba handles sequence modeling at linear complexity. Standard attention compensates for global interaction shortfalls.
 
 <div align="center">
 <img width="527" height="767" alt="image" src="/images/chapter5/chapter5-att-d6d19c2e-ae13-4494-8a58-69ae821c384b.png" />
@@ -61,7 +61,7 @@ Hybrid Attention combines both: using standard attention in some layers to retai
 
 **2. KDA**
 
-Unlike Nemotron's approach of directly combining existing modules, Kimi's team proposed KDA, introducing $\text{Diag}(\alpha_t)$ into the linear attention recurrence for per-dimension decay control over the hidden state, enabling finer-grained management of historical information retention and forgetting while enhancing sensitivity to sequence position relationships.
+Nemotron combines existing modules directly. The Kimi team chose a different path with KDA. KDA introduces $\text{Diag}(\alpha_t)$ into the linear attention recurrence. This term controls the decay of the hidden state in each dimension. The model then manages the retention and forgetting of historical information at a finer grain. It also becomes more sensitive to sequence position relationships.
 
 <div align="center">
 <img width="855" height="372" alt="KDA Architecture" src="/images/chapter5/chapter5-att-f33e459d-449b-487b-8bcc-192c9003d0b0.png" />
@@ -77,82 +77,82 @@ $$S_t = (I - \beta k_t k_t^T) \text{Diag}(\alpha_t) S_{t-1} + \beta k_t v_t^T$$
    <p>KDA Formula Visualization</p>
 </div>
 
-KDA is a linear attention mechanism whose core idea builds on Gated DeltaNet by introducing a learnable forgetting mechanism per hidden dimension ($\text{Diag}(\alpha_t)$). In GDN, all hidden dimensions share the same learnable forgetting coefficient, so different dimensions decay historical information at the same rate. KDA extends this coefficient to a vector — each hidden dimension learns an independent forgetting rate — enabling different dimensions to automatically decide how much history to retain or forget based on training data, significantly improving memory representation flexibility.
+KDA is a linear attention mechanism. Its core idea builds on Gated DeltaNet and adds a learnable forgetting mechanism for each hidden dimension ($\text{Diag}(\alpha_t)$). In GDN, all hidden dimensions share one learnable forgetting coefficient. All dimensions then decay historical information at the same rate. KDA extends this coefficient to a vector. Each hidden dimension learns an independent forgetting rate. Different dimensions then decide how much history to keep or forget, based on training data. This feature improves the flexibility of memory representation.
 
-The Kimi team believes this design is similar in spirit to RoPE. RoPE's advantage lies not just in introducing rotary position encoding, but more importantly in different hidden dimensions corresponding to different rotation frequencies, naturally representing position relationships at different time scales.
+The Kimi team sees a link between this design and RoPE. RoPE does more than introduce rotary position encoding. Different hidden dimensions also map to different rotation frequencies. The model then represents position relationships at different time scales.
 
-Additionally, in Kimi Linear's overall architecture design, extensive experiments found that under their model configuration, a **~3:1 ratio of linear-to-standard attention layers** achieves the best balance between model performance and computational efficiency. However, this ratio may be influenced by model scale, network structure, training strategy, and hardware platform — it doesn't mean there's a universal optimal ratio for all models. Under different architectures or training conditions, this ratio still needs to be adjusted based on specific experiments.
+In the overall design of Kimi Linear, the team ran many experiments. Under their model configuration, a **~3:1 ratio of linear-to-standard attention layers** gives the best balance. That balance is between model performance and computational efficiency. However, model scale, network structure, training strategy, and hardware platform influence this ratio. The ratio is not a universal optimum for all models. Under different architectures or training conditions, you must adjust it from experiment results.
 
-Of course, models adopting Hybrid Attention are not limited to those mentioned above — many other models are also exploring similar architectural approaches, along with other Attention improvement methods.
+Models that use Hybrid Attention are not limited to the ones above. Many other models explore similar architectural approaches, along with other Attention improvement methods.
 
 ### 5.1.2 DeepSeek Sparse Attention (DSA)
 
-Unlike Hybrid Attention which replaces entire layers' attention mechanisms to reduce overall complexity, DeepSeek's team proposed a different approach: introducing a lightweight indexer before standard attention to predict the most relevant Key tokens for each Query, only performing full attention on these candidate tokens, reducing computation from global $O(n^2)$ to approximately $O(n \cdot k)$ ($k \ll n$).
+Hybrid Attention replaces the attention mechanism in whole layers, which reduces overall complexity. The DeepSeek team chose a different approach. They introduce a lightweight indexer before standard attention. The indexer predicts the most relevant Key tokens for each Query. Attention then runs only on these candidate tokens. Computation drops from global $O(n^2)$ to about $O(n \cdot k)$ ($k \ll n$).
 
 <div align="center">
 <img width="1185" height="726" alt="image" src="/images/chapter5/chapter5-att-e4afd350-ef53-440c-a80c-d9b0eaa5a9bb.png" />
    <p>DSA</p>
 </div>
 
-Specifically, for input Query and Key, the lightweight indexer first computes relevance scores for each Key token relative to the Query:
+For an input Query and Key, the lightweight indexer computes relevance scores first. Each score shows how relevant a Key token is to the Query:
 
 $$S = f(Q, K)$$
 
-Where $f(\cdot)$ is a lightweight indexing function with far lower cost than standard attention. Then select the top-$k$ most relevant candidate tokens:
+Here $f(\cdot)$ is a lightweight indexing function. Its cost is far lower than standard attention. Then select the top-$k$ most relevant candidate tokens:
 
 $$\mathcal{C} = \text{TopK}(S, k)$$
 
-Finally, perform standard Scaled Dot-Product Attention only on the candidate set $\mathcal{C}$:
+Finally, run standard Scaled Dot-Product Attention only on the candidate set $\mathcal{C}$:
 
 $$\text{Attention}(Q, K_{\mathcal{C}}, V_{\mathcal{C}}) = \text{Softmax}\left(\frac{Q K_{\mathcal{C}}^T}{\sqrt{d}}\right) V_{\mathcal{C}}$$
 
-Since full attention only occurs on a small number of candidate tokens, computational complexity drops significantly while preserving expressive power by selecting the most relevant tokens.
+Full attention runs only on a small number of candidate tokens. Computational complexity then drops sharply. The model keeps expressive power because it selects the most relevant tokens.
 
-**Training strategy**: DSA uses two-stage training. ① Stage 1: pre-train with standard attention on shorter context, letting the model fully learn basic language modeling. Stage 2: introduce the lightweight indexer on top of Stage 1 parameters and switch to long context, letting the model gradually adapt to sparse attention computation while learning effective candidate token selection strategies.
+**Training strategy**: DSA uses two-stage training. ① Stage 1: pre-train with standard attention on shorter context. The model then learns basic language modeling. Stage 2: add the lightweight indexer on top of the Stage 1 parameters and switch to long context. The model slowly adapts to sparse attention computation and learns effective candidate token selection strategies.
 
-② To mitigate the impact of randomly initialized indexers on model performance, at the start of Stage 2, typically freeze main model parameters and only optimize the indexer, *using standard attention distributions as teacher signals*, aligning sparse and dense attention distributions via **KL divergence loss**:
+② A randomly initialized indexer can hurt model performance. To reduce this effect, at the start of Stage 2, freeze the main model parameters and optimize only the indexer. *Use standard attention distributions as teacher signals*. Align the sparse and dense attention distributions with **KL divergence loss**:
 
 $$\mathcal{L} = D_{KL}\left(P_{\text{Dense}} \parallel P_{\text{Sparse}}\right)$$
 
-Where $P_{\text{Dense}}$ represents standard attention distribution and $P_{\text{Sparse}}$ represents sparse attention distribution. After initial indexer alignment, unfreeze parameters and jointly optimize indexer and main model, letting the model maintain original language modeling while further improving sparse attention's representation and long-context modeling capabilities.
+Here $P_{\text{Dense}}$ is the standard attention distribution. $P_{\text{Sparse}}$ is the sparse attention distribution. After the first indexer alignment, unfreeze the parameters and optimize the indexer and main model together. The model then keeps its original language modeling. It also improves the representation of sparse attention and its long-context modeling ability.
 
-The reason for staged rather than direct joint training: language modeling and sparse index learning are two distinct optimization objectives. If both are optimized from the start, a randomly initialized indexer may fail to effectively filter candidate tokens, potentially disrupting attention computation and impacting basic language learning. Learning language representations first, then gradually introducing and optimizing the sparse indexer, reduces training difficulty, improves stability, and yields better final performance.
+Why staged training and not direct joint training? Language modeling and sparse index learning are two different optimization objectives. If you optimize both from the start, a randomly initialized indexer can fail to filter candidate tokens well. It can then disrupt attention computation and basic language learning. Learn the language representations first. Then add and optimize the sparse indexer. This order reduces training difficulty, improves stability, and gives better final performance.
 
-Beyond Attention optimization, researchers have also begun focusing on improvements to another core Transformer component — the FFN. Compared to Attention which models inter-token interaction relationships, the FFN primarily handles feature transformation and knowledge storage, with its parameter count typically occupying a large proportion of the Transformer. In recent years, more and more LLMs have adopted the MoE architecture, replacing dense MLPs with sparsely activated expert networks, significantly expanding model parameter scale while keeping computational cost roughly constant. Next, we will analyze MoE's basic principles, core components, and its application in various LLMs.
+Beyond Attention optimization, researchers also study the FFN, another core Transformer component. Attention models interactions between tokens. The FFN mainly handles feature transformation and knowledge storage. Its parameter count usually holds a large share of the Transformer. In recent years, more LLMs use the MoE architecture. MoE replaces dense MLPs with sparsely activated expert networks. It expands the model parameter scale at about the same computational cost. Next, we analyze MoE's basic principles, core components, and its use in various LLMs.
 
 ## 5.2 MoE Principles
 
-MoE is a sparse activation architecture whose basic idea is replacing the Transformer's single FFN with multiple parallel expert networks, introducing a router to determine which experts should process each input token. During one forward pass, each token typically activates only a small number of experts (e.g., Top-1 or Top-2), with the rest remaining inactive. Thus, while the total model has enormous parameters, only a fraction is activated per computation — achieving large model capacity with relatively low computational cost.
+MoE is a sparse activation architecture. Its basic idea replaces the Transformer's single FFN with multiple expert networks that run in parallel. A router then decides which experts process each input token. During one forward pass, each token activates only a small number of experts (for example, Top-1 or Top-2). The other experts stay inactive. The model then holds a very large parameter count, but each computation activates only a fraction of it. This design gives large model capacity at a relatively low computational cost.
 
-> **Note**: Most research shows MoE's advantages are most pronounced at large parameter scales with sufficient data and compute. In small-scale or resource-constrained settings, MoE may underperform equivalent dense models; specific results also depend on task type, data volume, and implementation details.
+> **Note**: Most research shows MoE works best at large parameter scales with sufficient data and compute. At small scale or with limited resources, MoE can underperform an equivalent dense model. The result also depends on task type, data volume, and implementation details.
 
-**Intuitive analogy**: An MoE model is like a large library (expert collection). When a reader (input data) visits, they don't need to search all shelves — a librarian (router) guides them to relevant sections (sparse activation). The reader can still access all the library's knowledge (enormous parameter capacity) while the search is fast and efficient.
+**An analogy**: An MoE model is like a large library (the expert collection). When a reader (the input data) arrives, the reader does not search all shelves. A librarian (the router) guides the reader to the relevant sections (sparse activation). The reader still reaches all the library's knowledge (the enormous parameter capacity), and the search stays fast.
 
 ### 5.2.1 Routing Mechanisms and Load Balancing
 
-In MoE models, the routing mechanism (also called gating mechanism) is responsible for selecting a small number of experts from the full set for each forward pass. The current mainstream routing approach is **Top-K** routing based on learnable gating scores, out of which two execution strategies derive: **Token Choice (TC)** and **Expert Choice (EC)**. Both rely on learnable gating mechanisms and typically pair with load balancing strategies.
+In MoE models, the routing mechanism (also called the gating mechanism) selects a few experts. It selects them from the full set for each forward pass. The current mainstream routing approach is **Top-K** routing, which uses learnable gating scores. Two execution strategies derive from it: **Token Choice (TC)** and **Expert Choice (EC)**. Both use learnable gating mechanisms and usually pair with load balancing strategies.
 
-> Early attempts used reinforcement learning to optimize discrete routing (treating routing as a policy learning problem), but due to gradient variance, training stability, and computational cost issues, this direction is uncommon in large-scale MoE.
+> Early attempts used reinforcement learning to optimize discrete routing. They treated routing as a policy learning problem. Gradient variance, training stability, and computational cost made this direction uncommon in large-scale MoE.
 
-Assuming $N$ experts, input $x$, gating function $G(\cdot)$ for determining expert weights, $E_i(\cdot)$ for expert $i$'s output, the core TC/EC formula:
+Assume $N$ experts, input $x$, gating function $G(\cdot)$ for the expert weights, and $E_i(\cdot)$ for the output of expert $i$. The core TC/EC formula is:
 
 $$y = \sum_{i \in \mathcal{T}} G_i(x) E_i(x)$$
 
-**The key is the set $\mathcal{T}$**: achieving sparsification through **Top-k** selection. Both TC and EC share the same $G(x)$ computation process with two steps:
+**The key is the set $\mathcal{T}$**. Sparsification comes from the **Top-k** selection. TC and EC share the same $G(x)$ computation, which has two steps:
 
-- **Scoring**: Compute routing scores $h(x) = x \cdot W_g$.
-- **Sparsification**: Keep only the top $k$ experts, apply softmax normalization. The unselected $N-k$ expert weights are forced to zero, meaning they *completely do not participate* in this forward pass, ensuring efficient FLOPs despite enormous model parameters.
+- **Scoring**: Compute the routing scores $h(x) = x \cdot W_g$.
+- **Sparsification**: Keep only the top $k$ experts and apply softmax normalization. The unselected $N-k$ expert weights become zero, so those experts *do not participate at all* in this forward pass. The model then keeps efficient FLOPs despite enormous parameters.
 
-> $W_g$ is the router's learnable linear projection layer, mapping each token's features to a score vector (logits) matching the number of experts, indicating the token's match with each expert. The model applies top-k strategy to these scores: in TC mode, each token selects the most suitable experts; in EC mode, each expert actively selects the most suitable tokens.
+> $W_g$ is the router's learnable linear projection layer. It maps each token's features to a score vector (logits) with one entry per expert. The score shows the match between the token and each expert. The model then applies the top-k strategy to these scores. In TC mode, each token selects the experts that fit it best. In EC mode, each expert selects the tokens that fit it best.
 
-*📖Tip: The key to whether learnable routing works — it's not about the specific routing form (TC/EC/etc.), **but whether the input representations already possess sufficient semantic structure, making samples separable in representation space, thereby supporting stable and meaningful expert selection**.*
+*📖Tip: The key to learnable routing is not the specific routing form (TC and EC and others). **The key is whether the input representations already hold sufficient semantic structure.** That structure makes samples separable in representation space. Expert selection then stays stable and meaningful.*
 
 <div align="center">
 <img width="1000" height="520" alt="Token Choice Mode" src="/images/chapter5/chapter5-att-648d1892-b01e-4d40-9c2b-50478d2eeccf.png" />
    <p>Token Choice Mode</p>
 </div>
 
-- In **TC mode**, $W_g$ can be understood as an "expert specialty archive." It maps a token's hidden features to the expert set's capability space, telling the token what semantics different experts are good at. Each token, based on its match with each expert's "specialty archive," actively selects the Top-K experts most suitable for processing itself.
+In **TC mode**, the matrix $W_g$ acts as an expert specialty archive. It maps hidden features to the capability space of the expert set. Each token compares itself with each expert's "specialty archive." It then selects the Top-K experts that fit it best.
 
 **Simple MoE Top-k Token Choice Implementation Steps**
 
@@ -173,7 +173,7 @@ class Expert(nn.Module):
     def forward(self, x):
         return self.ffn(x)  # Forward propagation
 ```
-Each expert network is composed of `Linear → ReLU → Linear`, used to process routed tokens in that expert's unique feature subspace, thereby providing distinguishable semantic transformations that make the Top-K routed combined output more expert-specific.
+Each expert network is composed of `Linear → ReLU → Linear`. It processes routed tokens in that expert's own feature subspace. The expert then gives a distinguishable semantic transformation. The combined Top-K output then becomes more expert-specific.
 
 Step 2: Define the TC MoE Network
 ```python
@@ -238,17 +238,17 @@ class TC_MoE(nn.Module):
 **The above demonstrates the key components of Top-K TC MoE. Runnable code at [Top-K TC](https://github.com/1iyouzhen/CS336-Chinese-co-construction/blob/main/docs/chapter5/Top-K%20TC.py).**
 
 TC_MoE(dim=32, num_experts=10, k=2), input text:
->"MoE是很强大的机制！", "专家混合模型非常高效。"
+>"MoE is a powerful mechanism!", "Mixture of experts models are very efficient."
 
 Output:
->Byte-level tokenization yields 33 tokens. Expert load statistics from expert 0 to 9 total processed tokens: [13, 13, 16, 14, 9, 6, 20, 19, 18, 4]
+>Byte-level tokenization gives 33 tokens. Expert load statistics cover experts 0 to 9. Total processed tokens: [13, 13, 16, 14, 9, 6, 20, 19, 18, 4]
 
 <div align="center">
 <img width="1000" height="773" alt="Expert Selection Mode" src="/images/chapter5/chapter5-att-d665c6bd-88be-4b35-9199-71dbfe74b9ba.png" />
    <p>Expert Selection Mode</p>
 </div>  
 
-- In **EC mode**, $W_g$ can be understood as a "semantic navigator," mapping a token's hidden features to each expert's semantic space and providing this navigation signal to all experts. Each expert, based on this "navigation information," actively selects the Top-K tokens most aligned with its capability range.
+- In **EC mode**, $W_g$ acts as a "semantic navigator." It maps a token's hidden features to each expert's semantic space. It then gives this navigation signal to all experts. Each expert reads this "navigation information" and selects the Top-K tokens that fit its capability range.
 
 **Simple MoE Top-k Expert Choice Implementation Steps**
 
@@ -337,59 +337,59 @@ class EC_MoE(nn.Module):
 **The above demonstrates the key components of Top-K EC MoE. Runnable code at [Top-K EC](https://github.com/1iyouzhen/CS336-Chinese-co-construction/blob/main/docs/chapter5/Top-K%20EC.py).**
 
 EC_MoE(dim=32, num_experts=10, k=2), input text:
->"MoE是很强大的机制！", "专家混合模型非常高效。"
+>"MoE is a powerful mechanism!", "Mixture of experts models are very efficient."
 
 Output:
->Byte-level tokenization yields 33 tokens. Expert load statistics: each expert processes exactly 2 tokens, but some tokens were never processed at all, e.g.: ['混', '合', '模', '型'...].
+>Byte-level tokenization gives 33 tokens. Expert load statistics: each expert processes exactly 2 tokens. Some tokens were never processed at all, for example: `['混', '合', '模', '型'...]`.
 
-Thus, in each forward pass, the model only computes on the expert subset $\mathcal{T}$ selected by the Top-K routing mechanism, achieving sparse inference. The routing mechanism's core role can be summarized as: **selecting the most suitable few experts for each input + weighted fusion of these activated experts' outputs by routing weights**.
+In each forward pass, the model computes only on the expert subset $\mathcal{T}$ that the Top-K routing mechanism selects. This process gives sparse inference. The routing mechanism has two core jobs. **First, select the most suitable few experts for each input. Second, fuse the outputs of these activated experts with the routing weights**.
 
-The routing mechanism's selection basis is the input hidden state. Specifically, after going through embedding, position encoding, and preprocessing, input tokens generate hidden states, which then serve as input to the router (typically a linear layer or small MLP) to compute expert scores. The row-column dimension distinction determines the granularity of sparsification:
+The routing mechanism bases its selection on the input hidden state. After embedding, position encoding, and preprocessing, the input tokens produce hidden states. These hidden states feed the router (usually a linear layer or a small MLP), which computes the expert scores. The row-column dimension distinction sets the granularity of sparsification:
 
-- **TC mode**: For each token (each row of the matrix), select Top-K experts on the expert dimension (column dimension).
-- **EC mode**: For each expert (each column of the matrix), select Top-K tokens on the token dimension (row dimension).
+- **TC mode**: For each token (each row of the matrix), select the Top-K experts. Select them on the expert dimension (the column dimension).
+- **EC mode**: For each expert (each column of the matrix), select the Top-K tokens. Select them on the token dimension (the row dimension).
 
 **TC vs EC**:
 
-Running both code examples [Top-K EC](https://github.com/1iyouzhen/CS336-Chinese-co-construction/blob/main/docs/chapter5/Top-K%20EC.py) and [Top-K TC](https://github.com/1iyouzhen/CS336-Chinese-co-construction/blob/main/docs/chapter5/Top-K%20TC.py) allows intuitive comparison of the two routing strategies.
+Run both code examples [Top-K EC](https://github.com/1iyouzhen/CS336-Chinese-co-construction/blob/main/docs/chapter5/Top-K%20EC.py) and [Top-K TC](https://github.com/1iyouzhen/CS336-Chinese-co-construction/blob/main/docs/chapter5/Top-K%20TC.py) to compare the two routing strategies directly.
 
-1. **In TC mode**, each token actively selects its most suitable Top-K experts, like "student finds advisor." Advantage: every token gets at least attempted assignment, so semantic completeness is high, reducing information loss risk. Disadvantage: expert **load imbalance** — a few "popular" experts handle the vast majority of tokens, receive full training and significantly outperform others, while many "cold" experts stay idle long-term with stagnating capability. **This gap causes the model to become "skewed" — performing well in high-frequency domains but poorly in low-frequency ones.**
-2. **In EC mode**, each expert actively selects its most desired Top-K tokens from all tokens, like "advisor picks students." This mechanism naturally constrains each expert's processing volume (enrollment quota), significantly alleviating or eliminating expert load imbalance, benefiting balanced expert capability improvement. But the cost: some tokens may be completely unselected by any expert (dropped), causing semantic information loss or context segment skipping, **thereby increasing the risk of misinterpretation or errors during model understanding and reasoning, ultimately degrading LLM final performance.**
+1. **In TC mode**, each token selects its most suitable Top-K experts. This action is like "student finds advisor." Advantage: every token gets at least an attempted assignment. Semantic completeness is then high, and information loss risk drops. Disadvantage: expert **load imbalance**. A few "popular" experts handle the vast majority of tokens. They receive full training and clearly outperform the others. Many "cold" experts stay idle for a long time and their capability stalls. **This gap skews the model: strong in high-frequency domains, weak in low-frequency domains.**
+2. **In EC mode**, each expert selects its most desired Top-K tokens from all tokens. This action is like "advisor picks students." The mechanism limits each expert's processing volume (an enrollment quota). It then lowers or removes expert load imbalance and supports balanced expert capability growth. The cost: some tokens go unselected by any expert (dropped). The model then loses semantic information or skips context segments. **This loss raises the risk of misinterpretation or errors during understanding and reasoning. It also lowers final LLM performance.**
 
-**Conclusion**: TC excels at semantic completeness but is prone to expert capability **polarization**; EC excels at load balancing but bears potential semantic loss risk. The two modes represent the classic trade-off between information completeness and load balancing in sparse expert systems. Recent research also explores approaches to resolve this trade-off.
+**Conclusion**: TC gives high semantic completeness but tends to **polarize** expert capability. EC gives good load balancing but carries a potential semantic loss risk. The two modes represent the classic trade-off between information completeness and load balancing in sparse expert systems. Recent research also explores ways to settle this trade-off.
 
 **Load Balancing Strategies:**
 
 | Strategy | Core Idea | Explanation |
 |----------|-----------|-------------|
-| [Auxiliary load balancing loss](https://yangyutu.github.io/llm_book.github.io/docs/chapter_LLM_arch/LLM_moe_sparse_architectures.html) | Add a regularization term to training loss encouraging uniform token count and routing probability distribution across experts, preventing a few experts from handling the vast majority of tokens | The earliest and most classic method, adopted in `Switch Transformer` and many subsequent MoE implementations. |
-| [Capacity control + expert capacity + overflow mechanism](https://mljourney.com/mixture-of-experts-moe-routing-algorithms-for-sparse-llms) | Set a capacity limit per expert; once exceeded, tokens go to fallback path (or dropout, backup expert); prevents single-expert overload and neglect of "cold" experts | Most MoE systems recommend controlling per-expert load via capacity factor + expert capacity and managing overflow conditions. |
-| [Dynamic, loss-free load balancing](https://www.emergentmind.com/papers/2408.15664) | Avoid introducing extra training gradients; dynamically adjust routing scores via per-expert bias (based on historical load statistics), stabilizing routing distribution without aux-loss | Recent work "Loss-Free Balancing for MoE" proposes this approach, showing it is more stable than traditional aux-loss and doesn't disrupt the original model optimization objective. |
-| [Improved router, similarity-preserving routing](https://arxiv.org/abs/2506.14038) | Design router so semantically similar tokens → similar expert assignment, with uniform distribution across experts; reduce redundant routing and expert load skew | Improves convergence speed and load balancing effectiveness. |
-| [Improved expert structure, routing mechanism](https://arxiv.org/abs/2511.10971) | Change expert parameterization (e.g., using orthogonal bases, basis) or use more stable, interpretable routing scores rather than simple linear logits, improving routing stability and expert utilization | Latest work not only alleviates traditional routing instability and expert idleness, but naturally achieves more uniform expert load. |
-| [Hybrid shared + routed expert pools](https://arxiv.org/pdf/2401.06066) | Set some experts as shared experts activated by all tokens; the rest as routed experts. Shared experts ensure coverage of all tokens even when routing is extremely imbalanced, reducing token dropout and semantic loss | In engineering practice, e.g. DeepSeekMoE uses this approach to compromise between maintaining semantic coverage + expert specialization training. |
+| [Auxiliary load balancing loss](https://yangyutu.github.io/llm_book.github.io/docs/chapter_LLM_arch/LLM_moe_sparse_architectures.html) | Add a regularization term to the training loss. It pushes the token count and routing probability toward an even spread across experts. It stops a few experts from handling the vast majority of tokens. | The earliest and most classic method. `Switch Transformer` and many later MoE implementations use it. |
+| [Capacity control + expert capacity + overflow mechanism](https://mljourney.com/mixture-of-experts-moe-routing-algorithms-for-sparse-llms) | Set a capacity limit for each expert. If tokens exceed the limit, they go to a fallback path (or dropout, or a backup expert). This limit prevents single-expert overload and neglect of "cold" experts. | Most MoE systems control per-expert load with a capacity factor plus expert capacity. They then manage overflow conditions. |
+| [Dynamic, loss-free load balancing](https://www.emergentmind.com/papers/2408.15664) | Avoid extra training gradients. Adjust the routing scores dynamically with a per-expert bias, based on historical load statistics. This method stabilizes the routing distribution without an auxiliary loss. | The recent work "Loss-Free Balancing for MoE" proposes this approach. It is more stable than the traditional auxiliary loss and does not disrupt the original model optimization objective. |
+| [Improved router, similarity-preserving routing](https://arxiv.org/abs/2506.14038) | Design the router so that semantically similar tokens receive a similar expert assignment. Keep an even spread across experts. Reduce redundant routing and expert load skew. | It improves convergence speed and load balancing. |
+| [Improved expert structure, routing mechanism](https://arxiv.org/abs/2511.10971) | Change the expert parameterization (for example, use orthogonal bases). Or use more stable and interpretable routing scores instead of plain linear logits. This change improves routing stability and expert utilization. | This recent work lowers the traditional routing instability and expert idleness. It also gives a more even expert load. |
+| [Hybrid shared + routed expert pools](https://arxiv.org/pdf/2401.06066) | Set some experts as shared experts that all tokens activate. Set the rest as routed experts. The shared experts cover all tokens even under extreme routing imbalance, which reduces token dropout and semantic loss. | In engineering practice, DeepSeekMoE uses this approach to balance semantic coverage and expert specialization training. |
 
-In some related MoE research, complex intelligent routers (such as Top-K learnable routing) are not absolutely necessary; there also exist **Hash routing** and other non-learning methods:
+Some MoE research does not need a complex intelligent router (such as Top-K learnable routing). **Hash routing** and other non-learning methods also exist:
 
-- **Hash principle**: Through fixed hash functions mapping input tokens to experts, naturally providing good load balancing and low-overhead implementation.
-- **Hash limitations**: Although hash routing is generally inferior to learnable routing in semantic flexibility and fine-grained expert specialization, it can still demonstrate considerable competitiveness in several benchmarks and engineering scenarios.
+- **Hash principle**: Fixed hash functions map input tokens to experts. This design gives good load balancing and a low-overhead implementation.
+- **Hash limits**: Hash routing is generally weaker than learnable routing in semantic flexibility and fine-grained expert specialization. However, it still shows strong competitiveness in several benchmarks and engineering scenarios.
 
 <div align="center">
 <img width="800" height="480" alt="Hash Routing" src="/images/chapter5/chapter5-att-e5b160fb-1410-418d-aa48-f790095a5f01.png" />
    <p>Hash Routing</p>
 </div>
 
-Take [LSH](https://proceedings.neurips.cc/paper_files/paper/2024/file/61674667d642ae52f6bb281bea90ee29-Paper-Conference.pdf) as an example, using **fixed, non-trainable** hash functions. Each hash function projects the input token embedding $x \in \mathbb{R}^d$ onto a plane defined by a random vector $a_i \in \mathbb{R}^d$ and random bias $b_i$, then quantizes via bucket width $\epsilon$ (indirectly controlling per-bucket token capacity), thereby mapping $x$ to an integer hash bucket indexed by $i$ as $h_i(x)$.
+Take [LSH](https://proceedings.neurips.cc/paper_files/paper/2024/file/61674667d642ae52f6bb281bea90ee29-Paper-Conference.pdf) as an example. It uses **fixed, non-trainable** hash functions. Each hash function projects the input token embedding $x \in \mathbb{R}^d$ onto a plane. A random vector $a_i \in \mathbb{R}^d$ and a random bias $b_i$ define the plane. The function then quantizes the result with bucket width $\epsilon$. This width controls the token capacity of each bucket indirectly. The function then maps $x$ to an integer hash bucket indexed by $i$ as $h_i(x)$.
 
 $$
 h_i(x) = \left\lfloor \frac{a_i^\top x + b_i}{\epsilon} \right\rfloor
 $$
 
-Here $D$ is the number of composite hash functions, i.e., random projection directions. This method does not optimize hash parameters via gradients, but routing results dynamically change as $x$ (Token Embedding) evolves during training. LSH **probabilistically** achieves load balancing, and due to its locality sensitivity, can preserve weak locality — i.e., similar tokens are more likely to fall into the same hash bucket. Thus, LSH qualifies as a "weak semantic" non-learnable routing.
+Here $D$ is the number of composite hash functions, that is, the random projection directions. This method does not optimize the hash parameters with gradients. The routing results still change dynamically as $x$ (the Token Embedding) evolves during training. LSH achieves load balancing **in a probabilistic way**. Its locality sensitivity also preserves weak locality, so similar tokens are more likely to fall into the same hash bucket. LSH thus acts as a "weak semantic" non-learnable routing.
 
-*`Bucket width` $\epsilon$ corresponds to the quantization step size in the above formula, used to bucket continuous projection values; wider buckets gather more vectors into the same bucket.*
+*`Bucket width` $\epsilon$ is the quantization step size in the formula above. The model uses it to bucket continuous projection values, and wider buckets gather more vectors into the same bucket.*
 
-> **Note:** The formula with $\epsilon$ above characterizes **random projection + scalar quantization** type LSH; the example code below uses **random hyperplane sign hashing** (taking sign of projections then encoding as bit strings). Both belong to the LSH family but differ in implementation details — please do not attempt to map formula parameters to code line by line.
+> **Note:** The formula with $\epsilon$ above describes **random projection + scalar quantization** LSH. The example code below uses **random hyperplane sign hashing**. It takes the sign of the projections and encodes them as bit strings. Both belong to the LSH family but differ in implementation details. Do not map the formula parameters to the code line by line.
 
 **Simple MoE Implementation Based on LSH Routing Mechanism:**
 ```python
@@ -508,123 +508,124 @@ Input:
 Output:
 >Per-sentence token hash mapping and LSH_MoE expert load statistics.
 
-*Output results dynamically change as the embedding layer evolves.*
+*Output results change dynamically as the embedding layer evolves.*
 
 **MoE Routing Mechanism Comparison**
 
 | Routing | Core Idea | Learnable? | Advantages | Disadvantages | Typical Use |
 |----------|----------|------------|-----------|--------|-------------|
-| **Top-K (TC/EC)** | Gating network computes token-expert scores, selects Top-K experts for computation | Yes | Semantically flexible, adapts to data distribution; can combine with load balancing loss, noisy gating techniques; good performance | Needs training; load skew risk at large scale; high communication overhead | DeepSeek-MoE, GPT-MoE, Qwen, Switch Transformer |
-| **Hash routing** | Fixed hash functions map input to experts (e.g., LSH, random hash...) | No | Natural load balance; no router training needed; extremely efficient; low communication cost | Weak semantic expressiveness; cannot dynamically allocate experts based on task | Large-scale inference, lightweight MoE, some sparse training experiments |
+| **Top-K (TC/EC)** | The gating network computes token-expert scores. It selects the Top-K experts for computation | Yes | Semantically flexible, adapts to the data distribution. It can combine with load balancing loss and noisy gating. Good performance. | Needs training. Load skew risk at large scale. High communication overhead. | DeepSeek-MoE, GPT-MoE, Qwen, Switch Transformer |
+| **Hash routing** | Fixed hash functions map the input to experts. Examples are LSH and random hash | No | Natural load balance. No router training. Very efficient. Low communication cost. | Weak semantic expressiveness. Cannot allocate experts dynamically from the task. | Large-scale inference, lightweight MoE, some sparse training experiments |
 
-Although MoE was proposed early, widespread LLM application began post-2021 (Switch Transformer, GLaM). Recent models (e.g., DeepSeek-R1) further demonstrate MoE's potential in high-performance inference tasks, but core challenges remain in training stability and optimization efficiency:
+MoE appeared early, but widespread LLM use began after 2021 (Switch Transformer, GLaM). Recent models (for example, DeepSeek-R1) further show MoE's potential in high-performance inference tasks. Core challenges remain in training stability and optimization efficiency:
 
-- **In shallow stages**, token representations are in rapid evolution, with input distributions showing significant non-stationarity (semantic structures not yet stably formed). This exposes routers to high-noise inputs, leading to high-variance expert assignment decisions and increased training convergence difficulty.
-- **Common load imbalance** causes different experts to receive significantly uneven training samples, leaving some experts fully trained while others remain undertrained due to lack of activation — even resulting in "dead experts."
+- **In shallow stages**, token representations evolve quickly. The input distributions show strong non-stationarity, and the semantic structures are not yet stable. The router then receives high-noise inputs. Expert assignment decisions then have high variance, and training convergence becomes harder.
+- **Common load imbalance** gives different experts clearly uneven training samples. Some experts train fully. Others stay undertrained from a lack of activation, which can even produce "dead experts."
 
-Notably, **sparse learnable routing (e.g., Top-K) introduces discrete decision processes, making gradient estimation high-variance**. Meanwhile, expert networks only receive gradient updates `when selected by routing`, while the **routing network continuously receives training signals from samples and `continuously updates`** — this **gradient asymmetry under conditional computation** causes different modules to depend on different data distributions during optimization, making optimization step coordination difficult and increasing training instability.
+**Sparse learnable routing (for example, Top-K) adds discrete decision processes, so gradient estimation has high variance**. Expert networks also receive gradient updates only `when selected by routing`. The **routing network receives training signals from samples and `updates continuously`**. This **gradient asymmetry under conditional computation** makes different modules depend on different data distributions during optimization. It then becomes hard to coordinate the optimization steps, and training instability grows.
 
->**Learnable-routing MoE models actually optimize route-induced sub-objectives at different iteration steps**, making the overall optimization process exhibit `non-stationarity` and `path-dependence`, thus increasing training difficulty.
+>**Learnable-routing MoE models optimize route-induced sub-objectives at different iteration steps**. The overall optimization process then shows `non-stationarity` and `path-dependence`, which raises training difficulty.
 
-*📖Tip: In MoE architectures, gradient updates are conditional — their update paths are determined by routing decisions. When the routing network changes, the optimization objectives and gradient paths for backpropagation also change, manifesting as an optimization inconsistency problem introduced by conditional computation.*
+*📖Tip: In MoE architectures, gradient updates are conditional. Routing decisions set their update paths. When the routing network changes, the optimization objectives and the gradient paths for backpropagation also change. This effect appears as an optimization inconsistency problem from conditional computation.*
 
 ### 5.2.2 MoE Variants
 
-In MoE models, each expert is like a "teacher" responsible for processing a portion of the input (tokens). However, in practice, two common problems hinder experts from truly forming "specialized domains":
-1. **Knowledge mixing**: Tokens assigned to an expert may be diverse — covering many different types of knowledge. Like a teacher asked to simultaneously teach math, history, and art — it's hard to teach every subject thoroughly in their own classroom.
-2. **Knowledge duplication**: Tokens processed by different experts may have overlapping knowledge needs. Like several teachers all preparing the same materials, each doing redundant work, unable to highlight their respective "specialties," leading to a lack of clear "professional division of labor" among experts.
+In MoE models, each expert acts as a "teacher" that processes a portion of the input (tokens). In practice, two common problems stop experts from forming true "specialized domains":
+1. **Knowledge mixing**: The tokens assigned to an expert can be diverse and cover many types of knowledge. This case is like a teacher asked to teach math, history, and art at the same time. The teacher then struggles to teach every subject thoroughly.
+2. **Knowledge duplication**: The tokens processed by different experts can have overlapping knowledge needs. This case is like several teachers all preparing the same materials. Each teacher then does redundant work. No teacher can highlight a personal "specialty." The experts then lack a clear "professional division of labor."
+These two problems together can stop MoE models from reaching their theoretical maximum. Experts then struggle to "each do their own job." These limits can inspire smarter routing strategies. Each expert can then focus on its own "domain." The sections below introduce two MoE variants. They address knowledge clutter and duplication.
 
-These two problems together may limit MoE models from realizing their theoretical maximum capability, making it difficult for experts to truly "each do their own job." Understanding these limitations can inspire us to design smarter routing strategies so each expert focuses on their own "domain," thereby improving overall model performance. Below we introduce two MoE variants proposed precisely to address knowledge clutter and duplication.
+**1. DeepSpeed-MoE** lowers MoE training costs across the full stack: model structure, training systems, and inference acceleration. Sparse expert models then beat equivalent-quality dense models in training cost, deployment efficiency, and real-time performance. This work pushes ultra-large-scale LLMs toward greater efficiency and practicality:
 
-**1. DeepSpeed-MoE**'s contributions to reducing MoE training costs span full-stack design from model structure, training systems, to inference acceleration, making sparse expert models more advantageous than equivalent-quality dense models in training cost, deployment efficiency, and real-time performance, thus driving ultra-large-scale LLMs toward greater efficiency and practicality:
+- **Parameter efficiency**: DeepSpeed-MoE proposes PR-MoE and its distilled compressed version MoS. PR-MoE uses a fixed MLP plus "expert residual correction" to reduce parameters and communication. It then uses "pyramid-shaped expert counts" to concentrate experts in deeper layers, which gives higher parameter efficiency. MoS compresses the model further with staged distillation. It keeps MoE performance and speeds up inference clearly.
+- **Distillation compression for inference acceleration**: MoS compresses PR-MoE with "staged knowledge distillation." It uses a shallower sparse student model. The student replaces the original model and runs faster. Direct layer reduction degrades model capability. Teacher signals throughout training cause student underfitting. MoS then uses a "two-stage" approach. Early training uses distillation to learn the teacher distributions stably. Later training turns off distillation and optimizes only the language model loss, so the student develops its own generalization. In practice, MoS shrinks the model size by 3.7× and stays faster than an equivalent-quality dense model.
+- **System optimization upgrades**: A system-level rewrite of MoE parallelism and communication makes MoE faster and more stable. This holds in real large-scale training and inference:
+    - Different layers have inconsistent expert counts. The system then uses flexible combinations of expert parallelism, expert slicing, data parallelism, and tensor slicing. Each layer then gets the parallelization approach that fits it best.
+    - This adaptive parallelism lets MoE scale stably across hundreds of GPUs. It also avoids load imbalance and memory waste.
+    - For communication, DeepSpeed-MoE reduces All-to-All complexity from $O(p)$ to $O(p/L)$ with tensor slicing. It also uses hierarchical All-to-All to reduce cross-node latency. The core optimization rewrites MoE's sparse rearrangement as an explicit data layout transformation. It reduces key kernel latency by over 6× and speeds up inference clearly.
 
-- **Parameter efficiency improvement:** DeepSpeed-MoE proposed PR-MoE and its distilled compressed version MoS. PR-MoE uses fixed MLP + "expert residual correction" to reduce parameters and communication, then uses "pyramid-shaped expert counts" to concentrate experts in deeper layers, achieving higher parameter efficiency. MoS further compresses the model through staged distillation, keeping MoE performant while significantly accelerating inference.
-- **Distillation compression for inference acceleration:** MoS further compresses PR-MoE through "staged knowledge distillation," using a shallower sparse student model to replace the original for faster inference. Since directly reducing layers degrades model capability, and using teacher signals throughout training causes student underfitting, MoS uses a "two-stage" approach: early training uses distillation to stably learn teacher distributions; later training turns off distillation and only optimizes language model loss, letting the student develop autonomous generalization. In practice, MoS can further shrink model size by 3.7× while being faster than equivalent-quality dense models.
-- **System optimization upgrades:** System-level rewriting of MoE parallelism and communication makes MoE faster and more stable in real large-scale training and inference:
-    - Since different layers have inconsistent expert counts, it uses flexible combinations of expert parallelism, expert slicing, data parallelism, and tensor slicing, ensuring each layer gets the most suitable parallelization approach.
-    - This adaptive parallelism lets MoE scale stably across hundreds of GPUs while avoiding load imbalance and memory waste.
-    - In communication, DeepSpeed-MoE reduces All-to-All complexity from $O(p)$ to $O(p/L)$ through tensor slicing, and uses hierarchical All-to-All to reduce cross-node latency. The core optimization rewrites MoE's sparse rearrangement as explicit data layout transformation, reducing key kernel latency by over 6×, significantly improving inference speed.
+>Hierarchical All-to-All splits up the original one-shot, global, all-GPU token communication in MoE. It follows the hardware topology and uses multi-layer communication level by level. It first completes high-speed All-to-All within the same node, then exchanges the necessary data across different nodes. This method reduces cross-machine communication volume clearly.
 
->Hierarchical All-to-All means that in MoE, the originally one-shot, global, all-GPU token communication is split into level-by-level multi-layer communication according to hardware topology: first complete high-speed All-to-All within the same node/machine, then perform necessary data exchange across different nodes/machines, thereby significantly reducing cross-machine communication volume.
+**2. Switch Transformer** expands the model parameter count sharply without a large increase in per-sample FLOPs. Its core strategy replaces dense FFNs in standard Transformers with sparsely activated expert collections. Different inputs then activate different experts. Parameter capacity grows without a large increase in computational cost. Key techniques include auxiliary loss functions for load balancing. They also include low precision for intermediate transmission and medium precision for critical routing decisions:
 
-**2. Switch Transformer** is dedicated to dramatically expanding model parameter count without significantly increasing per-sample FLOPs. Its core strategy is replacing dense FFNs in standard Transformers with sparsely activated expert collections, letting different inputs dynamically activate different experts, thereby expanding parameter capacity without significantly increasing computational cost. Key techniques include auxiliary loss functions for load balancing, low precision for intermediate transmission, and medium precision for critical routing decisions:
-
-- **Router computation**: The router computes logits for token representations $x$. Typically softmax on logits gives probability distribution $p_i(x)$ over experts.
-- **Actual routing decision**: Uses Top-1 strategy — each token is assigned to the single highest-scoring expert for FFN execution. Softmax probabilities are mainly for statistics and auxiliary loss; actual forward computation only uses the selected expert (sparse activation). Compared to Top-k, Top-1 routing significantly simplifies implementation, reduces cross-device communication, and lowers computation from experts being simultaneously called, improving hardware and communication efficiency.
-- **Over-capacity handling**: If an expert is assigned more tokens than its capacity, excess tokens **do not execute that expert's FFN** — they are "dropped" and only pass through residual connections to the next layer; **thus excess tokens generate no gradients for that expert**.
-- **Router Z-loss**: To prevent routing logits from producing extreme values at low precision, a penalty term on logit magnitude is introduced, reducing softmax sensitivity to extreme inputs, thereby improving training numerical stability.
-- **Smaller initialization**: Considering the difficulty of random router initialization, weight matrices are initialized by sampling from truncated normal distributions with mean 0. Appropriately reducing the initialization scale of certain linear layers and FFNs can lower early-training gradient variance, reduce early instability, and improve model capability.
+- **Router computation**: The router computes logits for the token representations $x$. Usually a softmax on the logits gives the probability distribution $p_i(x)$ over the experts.
+- **Actual routing decision**: It uses the Top-1 strategy. Each token goes to the single highest-scoring expert for FFN execution. The softmax probabilities serve mainly for statistics and the auxiliary loss. The actual forward computation uses only the selected expert (sparse activation). Top-1 routing is simpler than Top-k. It also reduces cross-device communication and the computation from experts called at the same time. Hardware and communication efficiency then improve.
+- **Over-capacity handling**: If an expert receives more tokens than its capacity, the excess tokens **do not execute that expert's FFN**. They are "dropped" and pass only through the residual connections to the next layer. **The excess tokens then generate no gradients for that expert**.
+- **Router Z-loss**: Routing logits can produce extreme values at low precision. To prevent this, the model adds a penalty term on the logit magnitude. This term reduces the softmax sensitivity to extreme inputs and improves training numerical stability.
+- **Smaller initialization**: Random router initialization is difficult. The model then samples the weight matrices from truncated normal distributions with mean 0. A suitable reduction of the initialization scale of certain linear layers and FFNs lowers early-training gradient variance. It also reduces early instability and improves model capability.
 
 <div align="center">
 <img width="1200" height="600" alt="Switch Transformer" src="/images/chapter5/chapter5-att-33892936-0c5c-4743-8047-6e65d9d85401.png" />
    <p>Switch Transformer</p>
 </div>
 
->Switch Transformer's sublayer order adopts the **Self-Attention → FFN/MoE** structure, which is key to achieving efficient training and deep semantic modeling:
+>Switch Transformer's sublayer order uses the **Self-Attention → FFN/MoE** structure. This order is key to efficient training and deep semantic modeling:
 >
->① **Self-Attention first (establishing global semantics)**:
->Compute similarities and dependencies among all tokens. Self-Attention essentially lets each token establish weighted connections with all other tokens in context, thereby generating contextualized representations containing rich contextual information. These representations not only preserve the word's own semantic features but also integrate relational information from the entire sentence or even longer context, enabling the model to more fully understand each token's role, function, and contextual position in the global semantic structure when processing it.
+>① **Self-Attention first (establish global semantics)**:
+>Compute the similarities and dependencies among all tokens. Self-Attention lets each token form weighted connections with all other tokens in the context. It then generates contextualized representations with rich context information. These representations keep the word's own semantic features. They also carry relational information from the whole sentence or a longer context. The model then understands each token's role, function, and context position in the global semantic structure.
 >
 >② **FFN/MoE later (expert feature enhancement)**:
->The subsequent FFN or MoE layer, based on Self-Attention's contextualized features, performs independent nonlinear semantic enhancement on each token. For MoE, this means the router can leverage rich contextual information to more accurately assign tokens to the most functionally matched experts, thereby improving expert specialization and reducing early-stage router instability.
+>The later FFN or MoE layer takes Self-Attention's contextualized features and runs independent nonlinear semantic enhancement on each token. For MoE, the router can then use the rich context information. It then assigns tokens to the experts that match them best. Expert specialization then improves, and early-stage router instability drops.
 >
->In summary, Switch Transformer's pipeline structure of "first acquire global relations, then enhance individual features" maximizes semantic modeling efficiency in Transformers. If the order were reversed, letting FFN/MoE process raw embeddings lacking context first would not only weaken feature enhancement effects but also potentially disrupt the original geometric relationships among tokens through nonlinear transformations, possibly reducing Self-Attention similarity computation accuracy and ultimately preventing the model from correctly capturing dependencies, fundamentally reducing Transformer expressiveness and training efficiency.
+>Switch Transformer's pipeline of "first acquire global relations, then enhance individual features" gives the highest semantic modeling efficiency in Transformers. A reversed order puts FFN/MoE on raw embeddings without context. This order weakens feature enhancement. It can also disrupt the original geometric relationships among tokens through nonlinear transformations. The Self-Attention similarity computation then loses accuracy. The model can then fail to capture dependencies, which lowers Transformer expressiveness and training efficiency.
 
->Switch Transformer emphasizes stability and simplified FLOPs; DeepSpeed-MoE emphasizes expert distribution and model distillation. Together they form two design philosophies for modern MoE:
+>Switch Transformer emphasizes stability and simplified FLOPs. DeepSpeed-MoE emphasizes expert distribution and model distillation. Together they form two design ideas for modern MoE:
 >
->① Precision-communication tiered design, reducing training costs;
+>① Precision-communication tiered design, which reduces training costs.
 >
->② Dynamic constraints and structural adjustments, improving training stability and expert specialization.
+>② Dynamic constraints and structural adjustments, which improve training stability and expert specialization.
 
 ### 5.2.3 MoE vs. Dense Models
 
-MoE's advantage over traditional dense models is that it can **expand model parameter scale while keeping computation roughly constant**, thereby significantly improving model representational capacity and performance. Moreover, since MoE experts are **sparsely activated** — only a small number of experts participate in each computation — each expert (typically a feed-forward network) can exist as an independent module distributed across different devices. The router simply sends corresponding tokens to appropriate devices based on input; computation is then completed independently on the expert's device. This natural structural partitioning enables MoE to achieve efficient **expert-level parallelism**, making it an essential parallelization strategy for building ultra-large-scale models and a crucial foundation for modern LLMs to突破 capacity and performance bottlenecks in multi-machine, multi-GPU environments.
+MoE beats traditional dense models because it **expands the model parameter scale while keeping computation about constant**. Model representational capacity and performance then improve clearly. MoE experts are also **sparsely activated**, so only a small number of experts join each computation. Each expert (usually a feed-forward network) can then exist as an independent module on a different device. The router sends the matching tokens to the right devices from the input. Each expert's device then completes its own computation. This natural structural partition gives MoE efficient **expert-level parallelism**. Expert parallelism is an essential strategy for ultra-large-scale models. It is also a foundation for modern LLMs. It lets them break capacity and performance bottlenecks in multi-machine, multi-GPU environments.
 
 <div align="center">
    <img width="1000" height="560" alt="MoE vs Dense" src="/images/chapter5/chapter5-att-b9945e0c-9a88-4127-a267-2f1c0b62d132.png" />
    <p>Figure 5.7 MoE vs Dense Model</p>
 </div>
 
-From the figure above, we can readily see that under the experimental settings shown, MoE architectures tend to converge faster and perform better than dense models (specific conclusions depend on data scale, training recipe, and evaluation tasks).
+The figure above shows that, under the experimental settings shown, MoE architectures converge faster and perform better than dense models. Specific conclusions depend on data scale, training recipe, and evaluation tasks.
 
-In MoE research, two common practice paths exist:
+MoE research has two common practice paths:
 
-- **Dense → Sparse upgrade (Upcycling)**: Converting a trained dense model to MoE to reuse prior training results and weights;
-- **From-scratch MoE training**: Starting from random or specialized initialization to train MoE, letting experts and routers co-evolve from scratch.
+- **Dense → Sparse upgrade (Upcycling)**: Convert a trained dense model to MoE to reuse prior training results and weights.
+- **From-scratch MoE training**: Start from a random or specialized initialization to train MoE, so experts and routers co-evolve from scratch.
 
-Empirical results show these two paths diverge significantly under different settings. For example:
+Empirical results show these two paths diverge clearly under different settings. For example:
 
-- OLMoE's experiments found that TC-routing MoE trained from scratch catches up to and subsequently surpasses upcycled models at around 500–600B tokens — equivalent to approximately 25% of the original dense model's training data compute budget to reach the catch-up point.
-- In contrast, Komatsuzaki et al., in their upcycling work using EC routing, reported that from-scratch MoE requires approximately 120% of the original dense model's training volume to catch up to the upcycled model. The differences stem from variations in experimental paradigms and routing strategies.
+- OLMoE's experiments found that a TC-routing MoE trained from scratch catches up to upcycled models. It then passes them at around 500–600B tokens. This point equals about 25% of the original dense model's training data compute budget.
+- Komatsuzaki et al. studied upcycling with EC routing. They reported a from-scratch MoE needs about 120% of the original dense training volume. At that volume, it catches up to the upcycled model. The differences come from variations in experimental paradigms and routing strategies.
 
-Moreover, OLMoE's experiments mention that various parameters of the original dense model may impose certain constraints on the upcycled model, which is why OLMoE opted to train the MoE model from scratch when upgrading.
+OLMoE's experiments also mention that various parameters of the original dense model can place certain constraints on the upcycled model. OLMoE then chose to train the MoE model from scratch during the upgrade.
 
->OLMoE's experiments indicate that with limited data, converting a trained dense model to MoE introduces two types of structural factors that hinder early learning stability:
+>OLMoE's experiments show one result. With limited data, the conversion of a trained dense model to MoE adds two structural factors. These factors hinder early learning stability:
 >
->① The original dense model's weights already encode strong general capabilities. After MoE conversion, these parameters must partially "forget" past representations and reshape into expert-specialized capabilities. **However, since gradient flow remains influenced by old representations, new learning signals are easily disrupted by historical distributions, creating a "forgetting and relearning difficulty" phenomenon**;
+>① The original dense model's weights already hold strong general capabilities. After MoE conversion, these parameters must partly "forget" past representations and reshape into expert-specialized capabilities. **However, gradient flow stays influenced by the old representations, so historical distributions easily disrupt new learning signals. This effect appears as a "forgetting and relearning difficulty."**
 >
->② MoE routers typically start from random initialization, **presenting near-random or uniform allocation in early training, making it difficult to form clear expert division of labor in the first half of training. By the time training progresses to where routers gradually stabilize, learning rates have often already decayed**, leaving the router's "specialty" mapping of experts still potentially "fuzzy" — i.e., a "router learns too late" situation.
+>② MoE routers usually start from a random initialization. **They then show a near-random or uniform allocation in early training. A clear expert division of labor is then hard to form in the first half of training.**
+>**By the time the routers slowly stabilize, learning rates have often already decayed.**
+>The router's "specialty" mapping of experts then stays "fuzzy." This effect is a "router learns too late" situation.
 
-Additionally, successful upcycling cases exist in engineering practice. For example, Qwen1.5-MoE in the Qwen series successfully transformed an existing dense model into MoE, maintaining or improving performance while significantly enhancing computational parameter efficiency — with fewer active parameters, it matched the performance of larger dense models.
+Successful upcycling cases also exist in engineering practice. For example, Qwen1.5-MoE in the Qwen series transformed an existing dense model into MoE. It kept or improved performance and clearly improved computational parameter efficiency. With fewer active parameters, it matched the performance of larger dense models.
 
 >**Why such large differences like 25% vs 120%?**
->1. Routing strategy differences (TC vs EC): TC and EC have fundamental differences in load balancing, expert differentiation speed, and early training dynamics, significantly affecting from-scratch convergence speed.
->2. Different model paradigms: Decoder and encoder architectures differ in training objectives and information flow; upcycling benefits vary with paradigm.
+>1. Routing strategy differences (TC vs EC): TC and EC differ fundamentally in several ways. The differences cover load balancing, expert differentiation speed, and early training dynamics. These differences strongly affect from-scratch convergence speed.
+>2. Different model paradigms: Decoder and encoder architectures differ in training objectives and information flow. The upcycling benefit then varies by paradigm.
 
 ## 5.3 MoE Applications
 
-MoE is not merely a **Transformer**-specific technique, but a general "conditional computation framework" that can be broadly embedded into various neural network architectures. Its core idea is letting different experts handle different types of data or subtasks, hence its extensive application beyond Transformers:
-- In **CNNs** as dynamic convolutions to improve visual modeling diversity;
-- In **speech recognition** to let different experts focus on different phonemes or noise conditions;
-- In **recommendation systems** to solve multi-task ranking problems;
-- In **reinforcement learning** decomposed into multi-strategy, multi-skill experts;
-- In **multimodal models** to achieve cross-modal expert collaboration.
+MoE is not only a **Transformer** technique. It is a general "conditional computation framework" that fits many neural network architectures. Its core idea lets different experts handle different types of data or subtasks. MoE then has wide use beyond Transformers:
+- In **CNNs** as dynamic convolutions to improve visual modeling variety.
+- In **speech recognition** to let different experts focus on different phonemes or noise conditions.
+- In **recommendation systems** to solve multi-task ranking problems.
+- In **reinforcement learning** as multi-strategy, multi-skill experts.
+- In **multimodal models** to give cross-modal expert collaboration.
 
-It is precisely due to MoE's structural independence and division-of-labor capability that it has become a crucial foundational module for scaling model parameters, improving representational capacity, and reducing computational cost in large models. Next, we introduce MoE's application in LLMs.
+MoE's structural independence and division-of-labor capability made it a foundational module in large models. It scales model parameters, improves representational capacity, and reduces computational cost. Next, we introduce MoE's use in LLMs.
 
 ### 5.3.1 MoE and LLMs
 
-In LLMs, MoE typically introduces a router and replaces or expands the single FFN module in Transformers into a sparse sub-network composed of multiple independent experts. Each token activates only a small number of experts during forward and backward propagation, enabling the model to dramatically increase parameter capacity and representational capability without significantly increasing per-computation cost.
+In LLMs, MoE usually adds a router. It then replaces or expands the single FFN module in Transformers into a sparse sub-network of multiple independent experts. Each token activates only a small number of experts during forward and backward propagation. The model then grows its parameter capacity and representational capability without a large increase in per-computation cost.
 
 ### 5.3.2 Mini LLM + MoE Implementation
 
@@ -640,8 +641,8 @@ class ByteTokenizer:
 ```
 
 This vocabulary has a total size of 256+3, composed of two parts:
- 1. Basic byte encodings: 256 in total, representing all possible single-byte values from 0 to 255 in computers. This ensures any text, regardless of language or encoding, can be losslessly encoded into a sequence of numeric Token IDs.
- 2. Special function tokens: 3 in total, specifically used to provide text structural information, ensuring the model can correctly process and understand text segment boundaries and batch alignment for computation.
+ 1. Basic byte encodings: 256 in total. They represent all possible single-byte values from 0 to 255 in computers. Any text, in any language or encoding, then encodes into a sequence of numeric Token IDs without loss.
+ 2. Special function tokens: 3 in total. They provide text structural information. The model can then process and understand text segment boundaries and batch alignment for computation.
 
 ```python
 def encode(self, text, add_bos=True, add_eos=True):
@@ -672,13 +673,14 @@ def batch_encode(self, texts, pad_to=None):
     # Return the padded-aligned Token ID tensor for model input, and the true sequence length tensor for Attention
     return torch.LongTensor(arr), lengths
 ```
-*📖Tip: A character is the abstract unit with minimal semantic function in human language (e.g., letter `A`, Chinese character `中`, symbol `+`), while a byte is the smallest addressable physical unit for computer storage and data transmission. Characters can be represented by one or more bytes — this is the core mechanism of character encoding.*
+*📖Tip: A character is the abstract unit with the smallest semantic function in human language. Examples are the letter `A`, the Chinese character `中`, and the symbol `+`. A byte is the smallest addressable physical unit for computer storage and data transmission. One or more bytes represent a character. This rule is the core mechanism of character encoding.*
 
 The batch_encode stage returns both aligned tensors and unaligned sequence lengths for these reasons:
-- Irregular tensors cannot be directly fed into hardware (GPU, TPU) optimized for high-performance parallel computation. Alignment is a necessary preprocessing step for batching and exploiting hardware parallelism. While this padding solves the parallel computation problem, it also introduces computational redundancy (e.g., the [pad] tokens here).
-- The original sequence length information tells the model where the trailing [pad] starts, so these can be masked out in the Attention mechanism, preventing computational resources and attention from being wasted on irrelevant data, ensuring the model focuses only on real input information.
+- Irregular tensors cannot feed directly into hardware (GPU, TPU) that is optimized for high-performance parallel computation. Alignment is a necessary preprocessing step for batching and hardware parallelism. This padding solves the parallel computation problem. It also adds computational redundancy (for example, the [pad] tokens here).
+- The original sequence length information tells the model where the trailing [pad] starts. The Attention mechanism can then mask out these tokens. The model does not waste computational resources or attention on irrelevant data, so it focuses only on real input information.
 
 **Step 2: Build the Self-Attention Layer**
+```python
         self.qkv = nn.Linear(d_model, d_model * 3) 
         self.out = nn.Linear(d_model, d_model)
     def forward(self, x, mask=None):
@@ -717,12 +719,13 @@ The batch_encode stage returns both aligned tensors and unaligned sequence lengt
 **Step 3: Build the MoE Layer**
 
 The simplified MoE layer parameters:
-   - d_model: input/output dimension, i.e., Transformer layer hidden size.
-   - d_ff: expert internal hidden dimension, the expanded dimension inside each expert FFN.
-   - n_experts: number of experts, the count of parallel FFN modules in the MoE layer.
-   - k: Top-K active experts, indicating each token will be routed to K experts for processing.
-   - capacity_factor: per-expert capacity coefficient, used to compute the maximum number of tokens each expert can receive, mitigating load imbalance.
-   - B, T, D, N: batch size (number of input samples/sentences per batch), maximum or fixed sequence length after padding, model feature vector dimension (d_model — each token's embedding dimension), total token count in the batch = $B \times T$.
+   - d_model: input and output dimension, that is, the Transformer layer hidden size.
+   - d_ff: the internal hidden dimension of the expert, the expanded dimension inside each expert FFN.
+   - n_experts: the number of experts, the count of parallel FFN modules in the MoE layer.
+   - k: the Top-K active experts. Each token routes to K experts for processing.
+   - capacity_factor: the per-expert capacity coefficient. The model uses it to compute the maximum number of tokens each expert can receive for load balance.
+   - B, T, D, N: batch size, maximum or fixed sequence length after padding, model feature dimension, and total token count.
+   Batch size is the number of input samples per batch. Here d_model is each token's embedding dimension. The total token count in the batch is $B \times T$.
 
 ```python
 class MoELayer(nn.Module):
@@ -840,18 +843,18 @@ class MoELayer(nn.Module):
             return out_flat.view(B,T,D)
 ```
 
-In the above MoE architecture, two strategies are combined to address load imbalance:
+The MoE architecture above combines two strategies for load imbalance:
 1. **Noisy Gating**
-   - Principle: Introduce normally-distributed random noise into router logits, modulated by a data-dependent standard deviation $\sigma = \text{Sigmoid}(W_{\text{noise}}x)$.
-   - Effect: During training, this noise slightly perturbs Top-K selection results, encouraging the router to choose different expert combinations for input tokens, thereby **enhancing expert diversity** and **reducing router determinism**, helping distribute load.
+   - Principle: Add normally-distributed random noise to the router logits. A data-dependent standard deviation modulates the noise: $\sigma = \text{Sigmoid}(W_{\text{noise}}x)$.
+   - Effect: During training, this noise slightly perturbs the Top-K selection results. The router then chooses different expert combinations for input tokens. This noise **improves expert diversity** and **reduces router determinism**, which spreads the load.
 
 2. **Capacity Limiting**
-   - Principle: Set a maximum capacity for each expert $C_{expert} = \lceil (\frac{N}{E}) \times capacity\_{factor} \rceil$. If tokens routed to an expert exceed $C_{expert}$, *discard* the excess tokens.
-   - Effect: Forces all experts to only process a limited number of tokens, preventing a few experts from being overwhelmed with token resources and ensuring the entire MoE layer's computation time is predictable and stable. However, discarded tokens lose part of their input semantic information — if a token passes through no expert at all, this negatively impacts model convergence speed and final accuracy.
+   - Principle: Set a maximum capacity for each expert: $C_{expert} = \lceil (\frac{N}{E}) \times capacity\_{factor} \rceil$. If the tokens routed to an expert exceed $C_{expert}$, the model *discards* the excess tokens.
+   - Effect: All experts then process only a limited number of tokens. A few experts cannot overwhelm the token resources. The computation time of the entire MoE layer then stays predictable and stable. However, discarded tokens lose part of their input semantic information. If a token passes through no expert at all, model convergence speed and final accuracy drop.
 
 **Step 4: Build the Complete Transformer Block**
 
-Supports switching between traditional FFN and MoE. One Transformer Block contains two sublayers in order: Self-Attention layer, then FFN or MoE. Structure can be referenced from the Switch Transformer figure.
+The model supports switching between a traditional FFN and MoE. One Transformer Block contains two sublayers in order: the Self-Attention layer, then the FFN or MoE. The Switch Transformer figure shows the structure.
 
 ```python
 class TransformerBlock(nn.Module):
@@ -963,7 +966,7 @@ class MiniMoELLModel(nn.Module):
 
 >What is the role of LayerNorm before the output projection in the Mini LLM?
 >
->Applying Layer Normalization before entering the final prediction head (lm_head) is a standard step whose core purpose is to stabilize and normalize the model's output hidden representation $x$. It performs independent per-sample normalization on each token embedding's d_model-dimensional features, ensuring that features $x$ input to the final linear projection layer have approximately consistent scale and distribution. This normalization effect not only significantly stabilizes the model training process — allowing higher learning rates and thus faster convergence — but also helps lm_head more accurately map uniformly-scaled features back to the vocabulary (logits), ultimately improving LLM prediction accuracy.
+>Layer Normalization before the final prediction head (lm_head) is a standard step. Its core purpose is to stabilize and normalize the model's output hidden representation $x$. It runs independent per-sample normalization on each token embedding's d_model-dimensional features. The features $x$ that enter the final linear projection layer then have about the same scale and distribution. This normalization stabilizes the model training process, which allows higher learning rates and faster convergence. It also helps lm_head map uniformly-scaled features back to the vocabulary (logits) with better accuracy. LLM prediction accuracy then improves.
 
 **The above demonstrates key module code for MoE in Mini LLM applications. Complete runnable code at [Mini LLM+MoE](https://github.com/1iyouzhen/CS336-Chinese-co-construction/blob/main/docs/chapter5/Mini%20LLM%2BMoE.py)**
 
@@ -973,111 +976,113 @@ class MiniMoELLModel(nn.Module):
 
 ### 5.4.1 DeepSeek V3 Key Innovations
 
-DeepSeekMoE is an innovative Mixture of Experts model targeting **extreme expert specialization** to address the **knowledge mixing** and **knowledge duplication** problems in traditional MoE models, thereby dramatically improving model performance and parameter efficiency while keeping computational cost moderate. The `DeepSeekMoE` architecture achieves expert specialization primarily through two strategies:
+DeepSeekMoE is a Mixture of Experts model that targets **extreme expert specialization**. It addresses the **knowledge mixing** and **knowledge duplication** problems in traditional MoE models. Model performance and parameter efficiency then improve sharply at a moderate computational cost. The `DeepSeekMoE` architecture reaches expert specialization mainly with two strategies:
 
 <div align="center">
 <img width="1350" height="600" alt="DeepSeekMoE" src="/images/chapter5/chapter5-fig-5-11-deepseek.png" />
    <p>DeepSeekMoE Structure</p>
 </div>
 
-- **Fine-grained expert segmentation**: While keeping total expert parameters constant, shrink the original "larger" FFN experts proportionally (e.g., each small expert = 0.25× standard FFN parameters), and split each original expert into several smaller experts, thus significantly increasing the total number of experts — i.e., expanding $N$ experts into $mN$ small experts. This approach shifts model parameter density from "larger per expert" to "more but smaller experts," enabling finer-grained division of labor among experts.
+- **Fine-grained expert segmentation**: Keep the total expert parameters constant. Then shrink the original "larger" FFN experts by a ratio. For example, each small expert holds 0.25× the standard FFN parameters. Split each original expert into several smaller experts and grow the total expert count. The model then expands $N$ experts into $mN$ small experts. Parameter density then shifts. It moves from "larger per expert" to "more but smaller experts." This shift gives experts a finer division of labor.
 
-   - **Constant-compute activation strategy**: To keep $\frac{\text{activation computation}}{\text{activation parameters}}$ roughly constant, the model activates more `small experts` per forward pass. In other words, when each expert becomes smaller (fewer parameters), the router selects more experts to participate — e.g., expanding the original Top-K activation to activate $mK$ small experts after segmentation — thereby maintaining or improving representational capacity in parameter combinations while controlling per-forward-pass compute budget.
+   - **Constant-compute activation strategy**: To keep $\frac{\text{activation computation}}{\text{activation parameters}}$ about constant, the model activates more `small experts` per forward pass. When each expert becomes smaller (fewer parameters), the router selects more experts to participate. For example, it expands the original Top-K activation to activate $mK$ small experts after segmentation. The model then keeps or improves representational capacity in parameter combinations and controls the per-forward-pass compute budget.
    
-   - **Combination flexibility and exponential combination space growth**: After fine-graining experts, the number of selectable expert set combinations grows explosively in factorial/combinatorial fashion, significantly increasing the router's freedom and diversity in constructing `expert coalitions` for any given input.
+   - **Combination flexibility and exponential combination space growth**: After fine-graining, the number of selectable expert set combinations grows fast. It follows a factorial or combinatorial pattern. The router then has much more freedom and diversity. It can build `expert coalitions` for any input.
   
->For example, if originally $N=16$ with Top-2 activation, the number of possible combinations is $C_{16}^2=120$; if each original expert is split into 4 small experts, fine-graining yields a total of 64 experts with 8 small experts activated, giving $C_{64}^8=4,426,165,368$ possible combinations — demonstrating the massive expansion of the potential combination space.
+>For example, the original model has $N=16$ with Top-2 activation. The number of possible combinations is then $C_{16}^2=120$. If each original expert splits into 4 small experts, fine-graining gives 64 experts with 8 small experts activated: $C_{64}^8=4,426,165,368$ combinations. This count shows the massive expansion of the potential combination space.
 
-- **Shared experts**: Proposes retaining several `shared experts` to capture common knowledge, thereby reducing redundancy among routed experts and stabilizing training — i.e., retaining $K_s$ shared experts outside the routed experts as permanent receivers or compensation channels. This design works synergistically with fine-grained segmentation, improving specialization while maintaining coverage of common patterns.
+- **Shared experts**: The model keeps several `shared experts` to capture common knowledge. This design reduces redundancy among routed experts and stabilizes training. The model keeps $K_s$ shared experts outside the routed experts as permanent receivers or compensation channels. This design works with fine-grained segmentation. Expert specialization then improves while coverage of common patterns stays.
 
 <div align="center">
    <img width="1275" height="543" alt="Ablation" src="/images/chapter5/chapter5-att-d4f713ba-e9c5-4d57-95cd-82a914610828.png" />
    <p>Controlled experiment with equal total and active parameters</p>
 </div>
 
-In experiments keeping total parameters and activated parameters constant, progressively splitting experts smaller does indeed improve model performance. However, as experts become increasingly fine-grained, performance gains gradually diminish, and engineering factors like communication overhead and routing stability begin to have greater impact — meaning performance improvement is not unbounded. The [paper](https://arxiv.org/pdf/2401.06066)'s ablation experiments also provide an empirical finding: **when shared experts and activated specialized experts maintain approximately a 1:3 ratio, benchmark task performance is best**.
+In experiments that keep total parameters and activated parameters constant, splitting experts into smaller units does improve model performance. However, as experts become finer, the performance gains slowly drop. Engineering factors like communication overhead and routing stability then have a larger effect. The performance improvement is therefore not unbounded. The [paper](https://arxiv.org/pdf/2401.06066)'s ablation experiments also give an empirical finding. **Shared experts and activated specialized experts keep about a 1:3 ratio. At this ratio, benchmark task performance is best**.
 
-Therefore, in practice, one must trade off among expert granularity, activation count, shared expert ratio, and communication/routing overhead, finding the optimal configuration for current hardware and compute budget through ablation experiments.
+In practice, you must trade off expert granularity, activation count, shared expert ratio, and communication and routing overhead. Find the best configuration for the current hardware and compute budget with ablation experiments.
 
-- **Load balancing strategies**: To mitigate load imbalance that may lead to routing collapse and computational bottlenecks, DeepSeekMoE introduces auxiliary losses, which saw further evolution in subsequent DeepSeek-V3 versions.
+- **Load balancing strategies**: Load imbalance can lead to routing collapse and computational bottlenecks. DeepSeekMoE adds auxiliary losses to reduce this risk. These losses evolved further in later DeepSeek-V3 versions.
 
-   - Expert-level balance loss $L_{ExpBal}$: Used to minimize unevenness in token distribution across experts, thereby mitigating routing collapse risk.
-   - Device-level balance loss $L_{DevBal}$: When experts are distributed across multiple devices (as in DeepSeek-V3), this loss is introduced to ensure cross-device computational load balance, optimizing parallel computation efficiency.
+   - Expert-level balance loss $L_{ExpBal}$: This loss minimizes the unevenness of token distribution across experts. Routing collapse risk then drops.
+   - Device-level balance loss $L_{DevBal}$: Experts run across multiple devices (as in DeepSeek-V3). This loss keeps the computational load balanced across devices. Parallel computation efficiency then improves.
 
->In DeepSeek-V3, to reduce communication overhead: first, quantize transmitted activations to FP8 format, reducing message bandwidth; second, compress the gradients corresponding to activations before feeding into MoE projections, saving communication and memory. To avoid affecting training stability in this process, the critical computation involved in "merging" the outputs of various experts still uses BF16 format to ensure precision is maintained. **Simply put: use low precision for transmission (save bandwidth), use medium precision for critical computation (ensure stability).**
+>In DeepSeek-V3, two steps reduce communication overhead. First, quantize the transmitted activations to FP8 format to reduce message bandwidth. Second, compress the gradients that correspond to the activations before they enter the MoE projections, which saves communication and memory. To protect training stability, the critical computation that "merges" the outputs of various experts still uses BF16 format. Precision then stays. **In short: use low precision for transmission (save bandwidth), and use medium precision for critical computation (keep stability).**
 
 ---
 
 ### 5.4.2 DeepSeek V4 Improvements
 
-Facing extremely unstable training in shallow MoE architectures, DeepSeek V3, Mimo, and other open-source models chose to replace shallow layers with Dense FFN layers to provide stable input for subsequent learnable-routing MoE layers. In contrast, [DeepSeek V4 directly introduced 3-layer Hash MoE (non-learnable routing) in shallow layers to replace previous Dense layers](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/config.json), which to some extent mitigates this problem.
+Training shallow MoE architectures is very unstable. DeepSeek V3, Mimo, and other open-source models then replace shallow layers with Dense FFN layers. This change gives stable input to the later learnable-routing MoE layers. Instead, [DeepSeek V4 directly introduces 3-layer Hash MoE (non-learnable routing) in shallow layers to replace the earlier Dense layers](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/config.json). This change reduces the problem to some extent.
 
-Facing severe instability and recurrent loss spikes caused by doubling training data volume during MoE training — problems no longer solvable by simple `rollback mechanisms` — DeepSeek V4 introduced two methods:
+MoE training also suffers severe instability and recurrent loss spikes when the training data volume doubles. Simple `rollback mechanisms` no longer solve these problems. DeepSeek V4 introduced two methods:
 
-- **Look-ahead routing**, which decouples the synchronized update process of the routing network and backbone network. Its main ideas are:
-    - Use **the previous step's** (i.e., step $t - \Delta t$) routing parameters to **pre-compute and cache expert assignment results** for step $t$'s data;
-    - Simultaneously, introduce an asynchronous automatic detection mechanism that only triggers this look-ahead routing mode upon detecting loss spikes; the system rolls back and runs stably for a period before switching back to the standard training流程.
+- **Look-ahead routing**, which decouples the synchronized update process of the routing network and the backbone network. Its main ideas are:
+    - Use **the previous step's** (that is, step $t - \Delta t$) routing parameters. **Pre-compute and cache the expert assignment results** for step $t$'s data.
+    - Add an asynchronous automatic detection mechanism that triggers this look-ahead routing mode only when it detects loss spikes. The system rolls back and runs stably for a period, then switches back to the standard training flow.
 
-*📖Tip: Although look-ahead routing incurs approximately 20% additional computational overhead, through pipelining with the computation process, it successfully eliminates training instability caused by Loss Spikes without harming final model performance.*
+*📖Tip: Look-ahead routing adds about 20% additional computational overhead. Pipelining with the computation process still removes the training instability from Loss Spikes without harm to final model performance.*
 
-- **SwiGLU clamping**: During training, **the team discovered that constraining the activation values of the SwiGLU activation function within a fixed range can effectively suppress outlier generation**. Specifically, clamp the `SwiGLU linear component` to [-10, 10] and cap the `gating component` upper bound at 10.
+- **SwiGLU clamping**: During training, **the team found a useful constraint. Constraining the activation values of the SwiGLU activation function within a fixed range suppresses outlier generation**. Specifically, clamp the `SwiGLU linear component` to [-10, 10] and cap the `gating component` upper bound at 10.
 
->For techniques improving MoE model training stability, the DeepSeek team notes these still lack a complete theoretical foundation and have only been validated有效 in practical application. The community can further research these issues going forward.
+>The DeepSeek team notes that techniques for MoE model training stability still lack a complete theoretical foundation. The team validated these methods only in practical application. The community can research these issues further.
 
 ## 5.5 MoE and Deep Learning
 
 **Basic-level feature extraction and traditional specialization**
 
-In deep learning, each layer of a neural network typically **extracts features layer by layer**: for example, convolutional neural networks start from low-level edge and texture information, gradually building up to high-level object parts and abstract semantic features. Within the same layer, different convolutional kernels **respond to input in parallel**, each sensitive to specific patterns — this intuitively embodies **feature specialization**. Note that this specialization is **implicit, fixed, and weakly parallel**, jointly determined by weights and input data.
+In deep learning, each layer of a neural network **extracts features layer by layer**. For example, convolutional neural networks start from low-level edge and texture information. They then build up to high-level object parts and abstract semantic features. Within one layer, different convolutional kernels **respond to the input in parallel**. Each kernel is sensitive to specific patterns. This behavior is **feature specialization**. This specialization is **implicit, fixed, and weakly parallel**. Weights and input data together set it.
 
 **MoE's dynamic and sparse specialization**
 
-Unlike traditional convolutional kernels' fixed specialization, **Mixture of Experts** models introduce **conditional routing** (e.g., **Top-k gating mechanisms**), dynamically activating only a **small number of expert modules** during forward computation. Each expert can focus on processing specific types of inputs or feature patterns, thereby **significantly increasing model capacity** while keeping **FLOPs controllable**. In other words, MoE's specialization is **input-driven, dynamic, and sparse**, while traditional convolutional kernel specialization is operator-parallel and **fixed**.
+Traditional convolutional kernels have fixed specialization. **Mixture of Experts** models add **conditional routing** (for example, **Top-k gating mechanisms**). They then activate only a **small number of expert modules** during forward computation. Each expert can focus on specific types of inputs or feature patterns. The model capacity then **grows sharply** while **FLOPs stay controllable**. MoE's specialization is **input-driven, dynamic, and sparse**. Traditional convolutional kernel specialization is operator-parallel and **fixed**.
 
 **Engineering challenges**
 
-From a macro perspective, biological brains also exhibit **localized or modular activation** when processing information: visual, language, motor, and other brain regions "each do their own job." This intuitively resembles MoE's **expert specialization + conditional activation** — both embody the advantages of **modularity and selective computation**. *However, this is merely a conceptual analogy; engineering implementations and biological mechanisms are not directly correspondent.* In practical MoE systems, one must also consider: **expert load balancing**, **router stability**, and **distributed communication overhead** — real engineering challenges.
+Biological brains also show **localized or modular activation** during information processing. Visual, language, motor, and other brain regions "each do their own job." This behavior resembles MoE in two ways. Both show the value of **modularity and selective computation**.
+*However, this is only a conceptual analogy. Engineering implementations and biological mechanisms do not match directly.*
+In practical MoE systems, you must also consider **expert load balancing**, **router stability**, and **distributed communication overhead**. These are three real engineering challenges.
 
 **Optimization approaches and methods for ultra-large-scale MoE**
 
-On ultra-large-scale **MoE inference models**, researchers have demonstrated the feasibility of efficient fine-tuning via **LoRA + Reinforcement Learning**, where LoRA adds low-rank adapters to the model's dense and expert layers so that only a small number of parameters are updated during fine-tuning, while **RL** is used to optimize the model's behavioral policy.
+On ultra-large-scale **MoE inference models**, researchers showed that efficient fine-tuning works with **LoRA + Reinforcement Learning**. LoRA adds low-rank adapters to the model's dense and expert layers, so fine-tuning updates only a small number of parameters. **RL** optimizes the model's behavioral policy.
 
-**Introducing RL to large models during the fine-tuning stage**. Taking `Kimi-K2` as an example (~`1.04T` total parameters, ~`32.6B` active parameters), **the research team combined hybrid parallelism with LoRA sharding** to achieve stable RL training, reducing GPU cost to approximately 10% compared to full-parameter RL.
+**Introduce RL to large models during the fine-tuning stage**. Take `Kimi-K2` as an example (~`1.04T` total parameters, ~`32.6B` active parameters). **The research team combined hybrid parallelism with LoRA sharding.** This combination reached stable RL training. It reduced GPU cost to about 10% compared to full-parameter RL.
 
-`Kimi-K2`'s comparative experiments show that — `large base model + small-scale LoRA` RL clearly outperforms `small model full-parameter RL`. **This phenomenon can be attributed to: the effectiveness of RL at this stage is limited by the base model's `prior capability`** — a powerful base model can produce higher-quality training trajectories, thereby significantly improving RL's learning efficiency. Ultra-large-scale `MoE` encounters some special challenges, such as:
+`Kimi-K2`'s comparative experiments show that `large base model + small-scale LoRA` RL clearly beats `small model full-parameter RL`. **The base model's `prior capability` limits the effectiveness of RL at this stage.** A strong base model can produce higher-quality training trajectories. RL's learning efficiency then improves. Ultra-large-scale `MoE` meets some special challenges, such as:
 
-   - **Routing imbalance**: Some experts are over-invoked while others sit idle;
-   - **Communication pressure**: Frequent data exchange between different GPUs and nodes;
-   - **Complex parallel layout**: Combinations of tensor, pipeline, expert, and sequence parallelism are hard to optimize;
-   - **Training-inference inconsistency**: May cause sudden imbalance in expert importance ratios.
+   - **Routing imbalance**: Some experts are over-invoked while others sit idle.
+   - **Communication pressure**: Frequent data exchange between different GPUs and nodes.
+   - **Complex parallel layout**: Combinations of tensor, pipeline, expert, and sequence parallelism are hard to optimize.
+   - **Training-inference inconsistency**: This can cause a sudden imbalance in expert importance ratios.
 
 To address these issues, the Kimi team proposed several engineering optimization methods:
 
-1. **Hybrid parallel design**: Rationally arranging different parallelization approaches to reduce communication overhead;
-2. **Truncated importance sampling correction**: Preventing a few experts from becoming overloaded;
-3. **Adaptive parallel scheduler**: Automatically adjusting tensor, pipeline, expert, and sequence parallelism strategies based on real-time metrics (GPU utilization, memory, step time).
+1. **Hybrid parallel design**: Arrange different parallelization approaches to reduce communication overhead.
+2. **Truncated importance sampling correction**: Prevent a few experts from becoming overloaded.
+3. **Adaptive parallel scheduler**: Adjust tensor, pipeline, expert, and sequence parallelism strategies automatically from real-time metrics (GPU utilization, memory, step time).
 
-> These conclusions are based on Kimi-K2 and specific tasks, with engineering environment dependencies; in other models or tasks, effects may differ and require reproduction verification.
+> These conclusions come from Kimi-K2 and specific tasks, with dependencies on the engineering environment. In other models or tasks, the effects can differ. Reproduce them to make sure that they hold.
 
 ## 5.6 Summary
 
-This section covered improvements to standard Attention, MoE core principles and mainstream routing mechanisms, and analyzed the stability challenges faced in large-scale training. Combined with frontier LLM practice, we explored how architecture design (DeepSeek V4's Hash MoE, look-ahead routing) and training strategies (SwiGLU clamping) effectively improve MoE model training efficiency. Recently, MoE has further evolved with the emergence of Kimi K3 and Nemotron 3's LatentMoE.
+This section covered improvements to standard Attention, the core principles of MoE, and the mainstream routing mechanisms. It also analyzed the stability challenges in large-scale training. Combined with frontier LLM practice, we explored how architecture design improves MoE model training efficiency. The examples are DeepSeek V4's Hash MoE and look-ahead routing. The training strategy is SwiGLU clamping. MoE has since evolved further with Kimi K3 and Nemotron 3's LatentMoE.
 
 ## Reflection Questions
 
 **Basic:**
-1. What are current standard Attention improvements and their principles?
-2. What methods exist for improving MoE load imbalance and training instability?
+1. What are the current standard Attention improvements and their principles?
+2. What methods improve MoE load imbalance and training instability?
 3. What are the differences between MoE and Dense models, and their applicable scenarios?
 
 **Advanced:**
-1. Router training typically faces non-differentiable optimization challenges and early instability, particularly prone to causing expert load imbalance. This imbalance not only affects training efficiency but also hinders each expert from forming stable and specialized functions. So, how to stabilize router training to better distinguish each expert's "specialty" — is this a key research direction in `MoE` architecture, and an important direction for improving model performance and resource utilization?
+1. Router training usually faces non-differentiable optimization challenges and early instability. It is then prone to expert load imbalance. This imbalance affects training efficiency and stops each expert from forming stable, specialized functions. How do you stabilize router training so it separates each expert's "specialty" better? Is this a key research direction in the `MoE` architecture for model performance and resource utilization?
 
->Phase 1: Chaos Begins (Warm-up) — Start training, allow router free exploration; shared experts learn general knowledge, specialized experts activate randomly. **Goal: mitigate early load imbalance, give every expert the opportunity to encounter diverse inputs.**
+>Phase 1: Chaos Begins (Warm-up). Start training and let the router explore freely. Shared experts learn general knowledge, and specialized experts activate at random. **Goal: reduce early load imbalance and give every expert the chance to meet diverse inputs.**
 >
->Phase 2: Career Planning — Pause LLM training using saved model state snapshots, or analyze expert activation patterns; identify sensitive experts and explicitly label or adjust routing loss so experts focus on specific input types. **Goal: help the router rapidly and stably distinguish each expert's specialty, forming clear "expert-function" mappings.**
+>Phase 2: Career Planning. Pause LLM training with saved model state snapshots, or analyze expert activation patterns. Identify sensitive experts and label them or adjust the routing loss, so experts focus on specific input types. **Goal: help the router separate each expert's specialty quickly and stably, and form clear "expert-function" mappings.**
 >
->Phase 3: Directed Deep Training — Shared experts continue learning general capabilities; specialized experts only activate and train on key inputs. **Goal: maintain general capability while letting specialized experts achieve deep specialization on specific tasks.**
+>Phase 3: Directed Deep Training. Shared experts keep learning general capabilities. Specialized experts activate and train only on key inputs. **Goal: keep general capability and let specialized experts reach deep specialization on specific tasks.**
 
 ## References
 - [Trillion-Parameter MoE RL Tuning](https://macaron.im/mindlab/research/building-trillion-parameter-reasoning-rl-with-10-gpus)
