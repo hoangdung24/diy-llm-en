@@ -36,21 +36,21 @@ Plugging in: $6 \times (70 \times 10^9) \times (15 \times 10^{12}) \approx 6.3 \
 Checking the [NVIDIA H100 whitepaper](https://www.nvidia.com/en-sg/data-center/h100/), its FP16/BF16 peak throughput is approximately **1979 TFLOPS** (trillion floating-point operations per second).
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-1-h100-fb13c9.png" />
+   <img src="/images/chapter3/chapter3-3-3-1-h100-fb13c9.webp" />
    <p>Figure 3.1 H100 Specifications</p>
 </div>
 
 However, this value is the theoretical maximum computational throughput achievable by an NVIDIA H100 GPU using FP16 or BF16 data types with **structured sparsity** enabled. For our ordinary dense model training (standard LLaMA-1 through LLaMA-3 series, Qwen3-0.6B/1.7B/4B/8B/14B/32B, etc.), the theoretical peak is approximately halved, around 990 TFLOPS.
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-2-h100-72d59f.png" />
+   <img src="/images/chapter3/chapter3-3-3-2-h100-72d59f.webp" />
    <p>Figure 3.2 H100 Performance Details</p>
 </div>
 
 > Structured sparsity is a model compression method that typically prunes dense models at 50% sparsity (in n:m format, meaning out of m consecutive weights, n must be pruned — types include 2:4, 4:8, 8:16). There's also a more flexible unstructured pruning method that can prune by percentage, but typically performs worse than structured pruning.
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-98aea7.png" />
+   <img src="/images/chapter3/chapter3-3-98aea7.webp" />
    <p>Figure 3.3 Introduction to Pruning Methods</p>
 </div>
 

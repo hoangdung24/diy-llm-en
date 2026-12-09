@@ -21,7 +21,7 @@ Before deep learning became popular, GPUs were seen by ordinary people as **gami
 
 When we open a 3D model in a game, we can see that 3D models are composed of many **small triangles**. A triangle is made of three lines. To save storage space, we only store the three vertex coordinates of each triangle; the pixel coordinates that form the lines are not stored but computed in real-time.
 
-<img src="/images/chapter6/chapter6-6-6-0-3d-c52b30.png" width="800" alt="6-0-3D model and triangle computation">
+<img src="/images/chapter6/chapter6-6-6-0-3d-c52b30.webp" width="800" alt="6-0-3D model and triangle computation">
 
 From two points forming a line, we can see that a line only stores **two endpoint coordinates**, while the intermediate pixels are computed and rendered in real-time. From two vertex coordinates, we can calculate slope and intercept, then determine the positions of points along the line. These are all simple calculations — only lots of simple multiplications and additions. But CPUs are inherently designed for complex logic and can only compute sequentially, so **computation time is very long**.
 
@@ -101,7 +101,7 @@ NVIDIA built the **NVIDIA CUDA ecosystem**, enabling programmers to easily harne
 
 ### 6.1.3 A100 GPU Core Architecture
 
-<img src="/images/chapter6/chapter6-6-6-2-gpu-34d781.png" width="800" alt="6-2-GPU structure">
+<img src="/images/chapter6/chapter6-6-6-2-gpu-34d781.webp" width="800" alt="6-2-GPU structure">
 
 An NVIDIA GPU card cross-section is shown in the figure. A graphics card consists of **power supply, GPU core, video memory (VRAM), display interface, and PCIe connector (gold finger)**.
 
@@ -140,7 +140,7 @@ Unlike consumer-grade GPU's GDDR memory chips, A100 uses **3D stacking technolog
 
 #### Layer 3: GA100 GPU Core Architecture (Chip Internal Macro Structure)
 
-<img src="/images/chapter6/chapter6-6-6-3-gpu-77ff5d.png" width="800" alt="6-3-GPU core architecture">
+<img src="/images/chapter6/chapter6-6-6-3-gpu-77ff5d.webp" width="800" alt="6-3-GPU core architecture">
 
 Ampere architecture topology:
 
@@ -178,7 +178,7 @@ Then there are **Tensor Cores**: each SM has 4 (432 third-gen Tensor Cores actua
 
 A100's SM is the Ampere architecture core, fundamentally enhanced compared to consumer-grade GPUs:
 
-<img src="/images/chapter6/chapter6-6-6-4-sm-b53d0e.png" width="800" alt="6-4-SM architecture">
+<img src="/images/chapter6/chapter6-6-6-4-sm-b53d0e.webp" width="800" alt="6-4-SM architecture">
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -246,11 +246,11 @@ SM has built-in **192KB of L1 cache / shared memory** for fast data access by al
 
 ### 6.2.2 Core Execution Model Concepts
 
-<img src="/images/chapter6/chapter6-6-6-5-sm-43b677.png" width="800" alt="6-5-SM execution">
+<img src="/images/chapter6/chapter6-6-6-5-sm-43b677.webp" width="800" alt="6-5-SM execution">
 
 In GPU execution, we think in three granularity levels: **Block, Warp, and Thread** — in order of progressively finer granularity. A Block is a large thread group, **each Block is assigned to one SM for processing**. You can think of each SM as an **independently working** unit, and the Block is the **processing unit** assigned to it. Within each Block are **many threads**, each representing a task unit to be executed. These threads run in groups during execution — this grouping is called a Warp. Each Warp consists of 32 consecutively numbered threads, extracted from the Block for synchronous execution. From this diagram we can see: multiple Blocks are assigned to different SMs, each Block contains multiple Warps, and each Warp contains many threads. All these threads execute the same instruction on different data — this is the basic execution model.
 
-<img src="/images/chapter6/chapter6-6-6-28-d13ccf.png" width="800" alt="6-28-memory model">
+<img src="/images/chapter6/chapter6-6-6-28-d13ccf.webp" width="800" alt="6-28-memory model">
 
 #### 1. Warp (Thread Warp)
 
@@ -278,7 +278,7 @@ GPU execution model where multiple threads (Warp) share the same instruction but
 
 ## 6.3 GPU Memory Model
 
-<img src="/images/chapter6/chapter6-6-6-6-gpu-6a97aa.png" width="800" alt="6-6-GPU memory model">
+<img src="/images/chapter6/chapter6-6-6-6-gpu-6a97aa.webp" width="800" alt="6-6-GPU memory model">
 
 **The closer memory is to SM, the faster the access speed.** Therefore, there exist **extremely high-speed memory types (such as L1 cache and shared memory)**, located within the SM, with **extremely fast read/write speeds**. Components like **registers that require frequent read/write should be placed in L1 and shared memory**.
 
@@ -420,7 +420,7 @@ The table below illustrates the differences between GPU and CPU:
 
 **TPU** is an ASIC chip (Application-Specific Integrated Circuit) independently developed by Google since 2015, designed purely for neural network computation. If GPU is "the graphics computing king retrained for AI," then TPU is the "pure warrior born solely for AI." From day one of circuit design, TPU does only one thing: accelerate tensor operations.
 
-<img src="/images/chapter6/chapter6-6-6-7-tpu-bd51f8.png" width="800" alt="6-7-TPU abstract model">
+<img src="/images/chapter6/chapter6-6-6-7-tpu-bd51f8.webp" width="800" alt="6-7-TPU abstract model">
 
 ### 6.4.1 Similarities Between TPU and GPU
 
@@ -440,19 +440,19 @@ GPU's success lies in excellent **scalability**. Simply **increasing SM count bo
 
 ### 6.5.1 We Want Matrix Operations Fast and Good
 
-<img src="/images/chapter6/chapter6-6-bc613c.png" width="800" alt="6-8-matrix operations speed across devices">
+<img src="/images/chapter6/chapter6-6-bc613c.webp" width="800" alt="6-8-matrix operations speed across devices">
 
 From the figure above, we can see that starting from P100 in the GPU lineage, blue non-matrix operations and yellow matrix operations began diverging dramatically, showing enormous difference. The primary reason: GPU vendors deliberately added Tensor Cores — circuits specifically optimized for matrix multiplication.
 
 ### 6.5.2 Compute and Memory Scaling Imbalance
 
-<img src="/images/chapter6/chapter6-6-0236eb.png" width="800" alt="6-9-compute scales faster than memory">
+<img src="/images/chapter6/chapter6-6-0236eb.webp" width="800" alt="6-9-compute scales faster than memory">
 
 From 1980-2000, **Dennard Scaling** held — transistors shrank, frequency rose, power decreased. But the **current situation**: single-thread performance **plateaued after 2000**, unable to rely on frequency improvements. **Modern scaling approach** is **parallel scaling** (increasing SM count). From K20 to H100, integer compute performance shows **super-exponential growth** (10,000-100,000× improvement).
 
 But the **core contradiction** remains unresolved — **memory scaling is far slower than compute scaling.** Compute performance (gray line): 100,000× improvement; memory bandwidth (green line): approximately 100× improvement (GDDR→HBM2e); interconnect bandwidth (blue line): slowest growth.
 
-<img src="/images/chapter6/chapter6-6-6-10-5cc35a.png" width="800" alt="6-10-roofline model">
+<img src="/images/chapter6/chapter6-6-6-10-5cc35a.webp" width="800" alt="6-10-roofline model">
 
 This is a Roofline Model. The horizontal axis is **Operational Intensity**, representing the ratio of computation to data movement. When operational intensity is high, the compute device is doing lots of computation with relatively little data movement; when low, data movement dominates. The vertical axis is **Throughput**, representing how many floating-point operations the compute device can complete per second.
 
@@ -502,7 +502,7 @@ Therefore, the core optimization principle is: **avoid thread divergence within 
 
 **Precision improves GPU speed** by trading **precision** for faster **computation** and "much more saved" **bandwidth**. Behind this is the triple optimization of simplified hardware circuits, reduced data storage, and dedicated acceleration units. Most obviously: when the bit count of all elements like computation data and weights decreases, the amount of bits needing movement drops dramatically. Even accessing these bits from global memory, the impact becomes negligible.
 
-<img src="/images/chapter6/chapter6-6-6-11-4560d0.png" width="800" alt="6-11-low precision boosts speed">
+<img src="/images/chapter6/chapter6-6-6-11-4560d0.webp" width="800" alt="6-11-low precision boosts speed">
 
 #### I. Common Low-Precision Formats
 
@@ -562,7 +562,7 @@ Same chip area, low precision can integrate **4× compute units**, achieving **4
 
 ---
 
-<img src="/images/chapter6/chapter6-6-6-12-6ac2ef.png" width="800" alt="6-12-tensor core operations">
+<img src="/images/chapter6/chapter6-6-6-12-6ac2ef.webp" width="800" alt="6-12-tensor core operations">
 
 The key point: not all network components and training algorithms **are suitable for low-precision processing**. Taking matrix multiplication as an example: mixed-precision matrix multiplication typically sets inputs to 16-bit low precision, but multiplication maintains **full 32-bit precision**. This is because during **partial sum accumulation**, **intermediate computation needs high-precision guarantee**, hence FP32 accumulators are used. Tensor Cores ultimately output FP32 results, which can be reduced back to 16-bit as needed. Thus, input data can use 16-bit storage, but accumulation operations need 32-bit precision; certain operations (like exponential functions) need larger dynamic range and may suit BF16 format. Ensuring model stability during low-precision training requires extensive careful engineering optimization. But when achievable, when memory is the bottleneck, switching from 32-bit to 16-bit directly doubles throughput.
 
@@ -570,7 +570,7 @@ The key point: not all network components and training algorithms **are suitable
 
 Operator fusion achieves 2-5× speedup by **eliminating intermediate result memory reads/writes and reducing Kernel launch overhead**.
 
-<img src="/images/chapter6/chapter6-6-6-13-0408a3.png" width="800" alt="6-13-operator fusion demo">
+<img src="/images/chapter6/chapter6-6-6-13-0408a3.webp" width="800" alt="6-13-operator fusion demo">
 
 We can view **GPU compute units** as a factory: input square parts, output triangular parts. **If compute capability increases but memory transfer bandwidth is limited** (like a conveyor belt with fixed capacity), newly added factory equipment cannot be fully utilized — overall performance remains constrained by **memory-to-compute transfer rate**.
 
@@ -580,7 +580,7 @@ Now observe the **right-side** computation flow: we discover these operations ha
 
 This is essentially the mental model of **kernel fusion**. When a series of operations needs to process the same data sequentially, rather than writing intermediate results back to storage each time, it's better to complete all operations within a single compute unit as much as possible, only transferring to memory **when it must be transmitted**. This is the **core idea of kernel fusion**.
 
-<img src="/images/chapter6/chapter6-6-6-14-cfd50d.png" width="800" alt="6-14-operator fusion example">
+<img src="/images/chapter6/chapter6-6-6-14-cfd50d.webp" width="800" alt="6-14-operator fusion example">
 
 Suppose we write a neural network module: input $x$ and simultaneously output $\sin^2 x$ and $\cos^2 x$. The code is simple, but running in PyTorch generates this computation graph: first load $x$, launch CUDA kernel to compute $\sin x$, then launch another to compute $\cos x$, then compute $\sin^2 x$ and $\cos^2 x$, finally compute $\sin^2 x + \cos^2 x$. To complete these operations, data must repeatedly transfer between memory and compute units — this is exactly the left-side inefficient pattern shown in the figure above.
 
@@ -592,13 +592,13 @@ But we realize these five operations have no complex dependencies, need only **s
 
 **The core idea of recomputation is using extra computation to avoid memory access.**
 
-<img src="/images/chapter6/chapter6-6-6-15-550b9e.png" width="800" alt="6-15-backpropagation algorithm">
+<img src="/images/chapter6/chapter6-6-6-15-550b9e.webp" width="800" alt="6-15-backpropagation algorithm">
 
 We take the bottom-layer input data (yellow nodes), then propagate activations upward. These are also the yellow values on the tree. Then we backward-compute Jacobians. These are the green values on the edges. To compute gradients, we backpropagate — requiring multiplication operations. We combine Jacobians with activations, backpropagating gradients. Think carefully: those yellow values after forward propagation must be stored. After being stored, they need to be fetched from the global memory where we placed them and fed into the compute unit.
 
 Mechanistically, this process is inevitable. But it can lead to massive memory I/O operations. However, this can be avoided.
 
-<img src="/images/chapter6/chapter6-6-6-16-sigmoid-068389.png" width="800" alt="6-16-three stacked sigmoids">
+<img src="/images/chapter6/chapter6-6-6-16-sigmoid-068389.webp" width="800" alt="6-16-three stacked sigmoids">
 
 Suppose we stack three $sigmoid$ functions layer by layer. This is the **forward computation graph**. Compute the $sigmoid$ function, store the two $sigmoid$ activations S1 and S2, ultimately obtaining the output — this is our **forward propagation process**. But the **backpropagation process** becomes somewhat tricky. When constructing the backward computation graph, we need to call **S1 and S2**, receive gradients **back-propagated from the output end**, then push them through this backward computation process, ultimately obtaining the gradient of $x$. To complete backpropagation, we need **three memory reads and one memory write**. In forward propagation, we need one read of $x$, and three memory writes for S1, S2, and the output. This involves quite a number of **memory read/write operations** — **eight in total**.
 
@@ -612,17 +612,17 @@ By recomputing S1, S2, and output values in real-time in local memory, we avoid 
 
 The **slow memory** in GPU (i.e., global memory/DRAM) is actually extremely slow. To **improve speed, hardware-level specific optimizations are performed**.
 
-<img src="/images/chapter6/chapter6-6-6-17-5cf62f.png" width="800" alt="6-17-burst mode">
+<img src="/images/chapter6/chapter6-6-6-17-5cf62f.webp" width="800" alt="6-17-burst mode">
 
 One DRAM hardware optimization: when reading a memory value, what you actually get is **not just the target value, but an entire block of memory data** — this is called **burst mode**. Suppose you read the first value of a large memory block; memory returns not just 0, but **simultaneously returns all four values 0, 1, 2, 3**.
 
 Each address space is divided into burst segments; the system directly returns the entire burst segment rather than just the target data. When addressing memory, data transfer to the amplifier is the most time-consuming step. The burst segment's role is: **once this step is complete, you can freely obtain large amounts of byte data**. Burst segment design is precisely for optimizing the time-consuming data migration process. **If memory access patterns are appropriate, memory access can be significantly accelerated**. For example, to read an entire data block, random access requires as many operations as the query length; but if you first read the first value, you immediately get the entire burst segment; then read the 4th value, immediately getting the second burst segment. **Through carefully designed memory access strategies, extracting only needed data from each burst segment, theoretically achieving 4× throughput** — this is memory coalescing.
 
-<img src="/images/chapter6/chapter6-6-6-18-af4ad5.png" width="800" alt="6-18-coalescing memory access in same thread block">
+<img src="/images/chapter6/chapter6-6-6-18-af4ad5.webp" width="800" alt="6-18-coalescing memory access in same thread block">
 
 When **all threads in a Warp are within the same burst segment**, intelligent hardware and programming models aggregate these queries — **no longer individually querying 0,1,2,3**, but through a single query of 0, simultaneously reading all four values from burst-mode DRAM. **Note that a Warp contains 32 ordered threads** — these threads' memory accesses occur synchronously. Through optimization, all 4 bytes of data can be obtained at once, boosting **memory throughput by 4×**.
 
-<img src="/images/chapter6/chapter6-6-6-19-8cfc68.png" width="800" alt="6-19-matrix multiplication coalescing">
+<img src="/images/chapter6/chapter6-6-6-19-8cfc68.webp" width="800" alt="6-19-matrix multiplication coalescing">
 
 Taking matrix multiplication as an example, suppose there are two matrix access patterns: row-major traversal (each thread processes one row) or column-major traversal (each thread processes one column). In practice, **the left-side column-major traversal pattern is very slow** because **memory access cannot be coalesced**; while the right-side row-major traversal has threads accessing consecutive memory addresses, enabling **memory coalescing**.
 
@@ -641,7 +641,7 @@ This difference in memory access ordering is a very low-level optimization detai
 
 **The core idea of tiling is reducing global memory access volume by grouping memory accesses.**
 
-<img src="/images/chapter6/chapter6-6-6-20-edcb8e.png" width="800" alt="6-20-matrix multiplication tiling">
+<img src="/images/chapter6/chapter6-6-6-20-edcb8e.webp" width="800" alt="6-20-matrix multiplication tiling">
 
 Explaining through the matrix multiplication example: **the original matrix multiplication algorithm has a serious problem**. Starting from this simple matrix multiplication algorithm: the left side is the $M$ matrix, the top is the $N$ matrix. Computing the matrix product requires traversing $M$'s rows and $N$'s columns, performing inner product operations and storing results into the $P$ matrix. Marked here are **each thread's corresponding output storage position and its element access order**.
 
@@ -649,17 +649,17 @@ Explaining through the matrix multiplication example: **the original matrix mult
 
 The question is whether we can avoid excessive global memory reads/writes. The ideal approach: spend some time loading data blocks from global memory into fast shared memory, complete substantial computation in shared memory, then process the next data block. This minimizes global memory access.
 
-<img src="/images/chapter6/chapter6-6-6-21-tiling-c9578d.png" width="800" alt="6-21-matrix multiplication tiled">
+<img src="/images/chapter6/chapter6-6-6-21-tiling-c9578d.webp" width="800" alt="6-21-matrix multiplication tiled">
 
 In matrix multiplication, we divide both $M$ and $N$ **matrices into multiple tiles** (e.g., **2×2 sub-matrices**). First, load the top-left $M_{0,0}$ tile and $N_{0,0}$ tile into **shared memory** (both 2×2 small matrices), enabling partial sum computation. After processing these two data tiles, we can load **new data tiles** here, then use the already-loaded $M_{0,2}$ and $N_{2,0}$ tiles in shared memory to repeat the computation process, accumulating partial sums into $P$. By effectively integrating and reducing global memory access volume, we load as much data as possible into shared memory at once, perform all sub-matrix operations on a single data tile, then process the next data tile.
 
 Another advantage: since we load **complete data tiles**, we can **traverse these sub-matrices in arbitrary order (e.g., column-major or row-major)**, thereby achieving **memory access coalescing** when loading data tiles from global memory into shared memory. The tiling access strategy brings comprehensive performance improvements.
 
-<img src="/images/chapter6/chapter6-6-6-22-cbe276.png" width="800" alt="6-22-matrix multiplication tiling mathematical analysis">
+<img src="/images/chapter6/chapter6-6-6-22-cbe276.webp" width="800" alt="6-22-matrix multiplication tiling mathematical analysis">
 
 Now we can perform mathematical analysis of tiled computation. Suppose matrices $A$, $B$, and $C$ — three $N×N$ square matrices, with tile size $T$. For N×N matrix multiplication using the non-tiled row-by-row, column-by-column approach, each input element needs to be read from **global memory** each time it's processed — meaning each element is read $N$ times. With tiled computation, global memory reads occur at **tile granularity** — each input element's global memory reads drop to $N/T$ times, while within each tile, $T$ reads occur. **Although the total read count for matrix multiplication cannot be reduced, by relocating reads to high-speed shared memory, we achieve coordination of $T$ shared memory reads with $N/T$ global memory reads. When shared memory can store larger tiles, this reduces global memory data reads by a factor of $T$.**
 
-<img src="/images/chapter6/chapter6-6-6-23-tiling-e38e5e.png" width="800" alt="6-23-tiling complexity">
+<img src="/images/chapter6/chapter6-6-6-23-tiling-e38e5e.webp" width="800" alt="6-23-tiling complexity">
 
 Tiling strategy is very complex — this is one root cause of confusing GPU and matrix multiplication performance behavior. Suppose we use a regular tile size of 128 — when processing a complete 256-size matrix, it works well, with 2×2 tile data loading smoothly. But suppose we use a tile size of 257 in the column direction — then **six tiles are needed to cover this matrix, and the two right-side tiles contain no data**. The problem is each tile is assigned to a **Streaming Multiprocessor (SM)** — each tile corresponds to a thread block, **threads execute operations within their respective tiles**. So those two right-side tiles perform almost no computation, and the corresponding SMs remain essentially idle.
 

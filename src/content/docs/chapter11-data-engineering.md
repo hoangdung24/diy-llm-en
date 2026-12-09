@@ -95,7 +95,7 @@ As model scale continuously expanded, single data sources could no longer meet t
 **3) Post-training Stage**
 
 <div align="center">
-  <img width="970" height="800" alt="Post-training data sources" src="/images/chapter11/chapter11-att-6721e7d6-4b2e-4b85-bca4-181603df027e.png" />
+  <img width="970" height="800" alt="Post-training data sources" src="/images/chapter11/chapter11-att-6721e7d6-4b2e-4b85-bca4-181603df027e.webp" />
    <p>Figure 11.4 Post-training Data Sources</p>
 </div>
 
@@ -832,7 +832,7 @@ The band-level matching probability in LSH does not use a new similarity metric 
 **Adjusting Thresholds**
 
 <div align="center">
-<img width="980" height="570" alt="Band and Similarity Relationship" src="/images/chapter11/chapter11-att-ec47a2fb-dc47-4d9c-9598-6b9452921fd9.png" />
+<img width="980" height="570" alt="Band and Similarity Relationship" src="/images/chapter11/chapter11-att-ec47a2fb-dc47-4d9c-9598-6b9452921fd9.webp" />
    <p>Figure 11.10 Band vs. Similarity Relationship</p>
 </div>
 

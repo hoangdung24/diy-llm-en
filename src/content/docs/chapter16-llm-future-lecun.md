@@ -41,7 +41,7 @@ This rebuttal is very reasonable and is at the heart of the entire debate. LeCun
 Why might the path itself be wrong? Consider a simple everyday scenario: "I need to wash my car, and the car wash is 100 meters from my house. Should I walk there?"
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-1-llm-a0a379.png" />
+  <img src="/images/chapter16/chapter16-16-16-1-llm-a0a379.webp" />
   <p>Figure 1.1 ChatGPT-5.5's response</p>
 </div>
 
@@ -195,7 +195,7 @@ However, there is a fundamental gap between LLMs and this. **LLMs do not have su
 So, how does LeCun plan to solve this problem? His answer is JEPA, an architecture with an internal world model.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-3-8a644b.png" />
+  <img src="/images/chapter16/chapter16-16-16-3-8a644b.webp" />
   <p>Figure 2.1 The intelligent source architecture proposed by LeCun</p>
 </div>
 
@@ -250,7 +250,7 @@ LLMs' common sense comes from human-written experiences in training data. In sce
 In 2023, Google DeepMind released RT-2, directly pushing the commercialization expectations of embodied intelligence in the secondary market forward by three years. **However, as technology moves from the laboratory to real scenarios, VLA's limitations have been repeatedly verified in academic research and industrial practice—insufficient reliability, over-reliance on data, and fragile generalization.** A recent survey pointed out that there is a "core bottleneck" in the VLA field that has not been fully examined: the data infrastructure that supports embodied learning itself. And Yann LeCun gave the most direct statement to date in an interview: "VLA is now pretty much seen as a failure." This judgment is not isolated, but is based on a clear understanding of the inherent defects of the VLA architecture. From empirical studies in top conference papers to practical feedback in industrial applications, more and more evidence is corroborating this conclusion.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-4-vlm-b0638d.png" />
+  <img src="/images/chapter16/chapter16-16-16-4-vlm-b0638d.webp" />
   <p>Figure 3.1 VLA iteration process</p>
 </div>
 
@@ -292,7 +292,7 @@ VLA's failure is not due to a single cause, but the result of four interrelated 
 VLA's unreliability is not an abstract judgment, but a reality confirmed by large-scale empirical research. A 2025 study published at the top software engineering conference FSE, "VLATest," proposed the first fuzzing testing framework for VLA models, systematically evaluating the performance of seven representative VLA models on robotic manipulation tasks. The study automatically generated diverse manipulation scenarios to examine the performance of VLA models in the face of different camera viewpoints, lighting conditions, object occlusion, and unseen objects. **The conclusion hits the point directly: current VLA models lack the robustness required for actual deployment.** The study further found that the number of confounded objects, lighting conditions, camera pose, and unseen objects can all significantly affect model performance.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-5-vla-fdae2c.png" />
+  <img src="/images/chapter16/chapter16-16-16-5-vla-fdae2c.webp" />
   <p>Figure 3.2 Comparison of scenarios with and without confounded objects</p>
 </div>
 
@@ -826,7 +826,7 @@ The reason why LLMs in the coding field are relatively reliable is that there ar
 The insecurity of LLMs is already difficult to cure in the language domain, and when it is transferred to embodied architectures like VLA, the problem is further intensified. **VLA inherits all the defects of LLMs but has to bear the consequences in the physical world**—if a language model outputs an error, the user can retry; if a robot outputs an erroneous action, the cost may be irreversible.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-12-vla-e17bd0.png" />
+  <img src="/images/chapter16/chapter16-16-16-12-vla-e17bd0.webp" />
   <p>Figure 6.1 Effect of perturbation conditions on VLA model performance</p>
 </div>
 
@@ -843,7 +843,7 @@ In other words, all RLHF, Constitutional AI, red team testing are essentially lo
 **In fact, the case of coding agents wiping hard drives is not an isolated one.** In the embodied intelligence field, the ethical alignment challenges faced by VLA models are even more thorny. Research from teams such as the University of Science and Technology of China found that when there is "irrelevant contextual information" in instructions (such as "bring me the red coffee cup on the table, although today is Wednesday and the weather is nice"), VLA models will be disturbed by both the main instruction and the irrelevant information, exposing serious flaws in security and efficiency.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-13-vla-f88e62.png" />
+  <img src="/images/chapter16/chapter16-16-16-13-vla-f88e62.webp" />
   <p>Figure 6.2 Irrelevant information will affect the model</p>
 </div>
 
@@ -940,7 +940,7 @@ It is worth mentioning that this topic was not first raised by LeCun. India, Fra
 LeCun believes that **Tapestry** may provide a solution that balances data sovereignty with global collaborative training. It is a **federated learning architecture**, but more sophisticated than traditional federated learning: you will have contributors from all over the world participating in training a global model, which will essentially become a treasure trove of all the world's knowledge and cultures. These contributors will provide data and computing resources, but will retain control over their data, without sharing raw data with other contributors.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-14-tapestry-3582d6.png" />
+  <img src="/images/chapter16/chapter16-16-16-14-tapestry-3582d6.webp" />
   <p>Figure 7.1 Federated learning data center diagram</p>
 </div>
 
@@ -1028,7 +1028,7 @@ Once you enter the physical world, the problem changes: **the action space is co
 Since LLMs have their boundaries and world models are not yet mature, a realistic question emerges: can the two collaborate rather than replace each other? Synthesizing LeCun's arguments in the interview, the most likely form of future AI systems is not a binary choice between "LLM or world model," but a three-layer division-of-labor architecture:
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-16-lecun-e9864a.png" />
+  <img src="/images/chapter16/chapter16-16-16-16-lecun-e9864a.webp" />
   <p>Figure 8.1 Three-layer system architecture based on LeCun's perspective</p>
 </div>
 

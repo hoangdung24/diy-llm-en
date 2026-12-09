@@ -18,7 +18,7 @@ After completing this chapter, you will be able to: systematically understand th
 ## 2 A Quick Review of the Standard Transformer Architecture (skip to Section 3 if you are already familiar with it)
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-1-transformer.png" alt="transformer" width="800">
+  <img src="/images/chapter4/chapter4-4-4-1-transformer.webp" alt="transformer" width="800">
   <p><em>Figure 1. transformer</em></p>
 </div>
 
@@ -75,7 +75,7 @@ Sinusoidal positional encoding was first proposed in *Attention Is All You Need*
 ### 2.2 Multi-Head Attention
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-2-multiheadattention.png" alt="MultiHeadAttention" width="800">
+  <img src="/images/chapter4/chapter4-4-4-2-multiheadattention.webp" alt="MultiHeadAttention" width="800">
   <p><em>Figure 2. MultiHeadAttention</em></p>
 </div>
 
@@ -333,7 +333,7 @@ Third, **computation must be simple and efficient**. An activation function is c
 We have introduced the standard Transformer architecture. In recent years, many high-quality papers and models have emerged: Command A, OLMo 2, SmolLM, Phi-4, and then Gemma 3, Qwen 2.5, InternLM... more and more models, enough to fill an entire screen. About 19 dense models were released last year, most of them involving subtle architectural adjustments.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-5-models.png" alt="models" width="800">
+  <img src="/images/chapter4/chapter4-4-4-5-models.webp" alt="models" width="800">
   <p><em>Figure 5. models</em></p>
 </div>
 
@@ -353,7 +353,7 @@ We will introduce the common architectural variants:
 ### 3.1 Normalization
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-6-per-postnorm.png" alt="Per&amp;PostNorm" width="800">
+  <img src="/images/chapter4/chapter4-4-4-6-per-postnorm.webp" alt="Per&amp;PostNorm" width="800">
   <p><em>Figure 6. Per&amp;PostNorm</em></p>
 </div>
 
@@ -380,7 +380,7 @@ Pre-LN places LayerNorm before the sublayer, so the residual connection retains 
 Note that **Pre-LN being more stable does not mean Post-LN is worse in all cases**; the two have different advantages at different network depths. However, Pre-LN has its own limitations. Recent research, [*The Curse of Depth in Large Language Models* (2025)](https://arxiv.org/abs/2502.05795), found that as network depth increases, the activation variance in the Pre-LN residual stream may keep growing, degrading the feature-learning ability of deep modules. This shows that although Pre-LN improves gradient propagation, it does not fully solve the training-stability problem of deep Transformers, and it has also motivated improvements such as LayerNorm Scaling.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-7-post-pernormdata.png" alt="post&amp;perNormData" width="800">
+  <img src="/images/chapter4/chapter4-4-4-7-post-pernormdata.webp" alt="post&amp;perNormData" width="800">
   <p><em>Figure 7. post&amp;perNormData</em></p>
 </div>
 
@@ -389,7 +389,7 @@ With pre-normalization combined with other stabilization techniques, the system 
 There are **multiple explanations** for the advantages of pre-normalization. [Takase et al., 2022,](https://arxiv.org/abs/2206.00330) explicitly propose that "**the LN in Post-LN is the main source of the vanishing-gradient problem**, causing training instability, whereas Pre-LN avoids this problem." Meanwhile, the explanation in terms of **gradient scale at initialization** is provided by [Xiong et al., 2020](https://proceedings.mlr.press/v119/xiong20b.html): the excessively large expected gradient near the output layer in Post-LN is the direct cause of training instability. Therefore, "Pre-LN is more stable" and "Post-LN is not necessarily worse in shallow networks" are not contradictory: Pre-LN provides a more predictable gradient scale **in deep settings that do not require fine-grained warm-up**, but this does not mean Post-LN is inferior to Pre-LN at all depths and under all conditions. The contribution of Takase et al. lies precisely in revealing the mechanism of this trade-off and, on that basis, proposing the B2T connection, which balances stability and effective training in deep networks.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-34-pre-and-post-normalization-explained.png" alt="Pre- and post-normalization explained" width="800">
+  <img src="/images/chapter4/chapter4-4-4-34-pre-and-post-normalization-explained.webp" alt="Pre- and post-normalization explained" width="800">
   <p><em>Figure 8. An explanation of pre- and post-normalization</em></p>
 </div>
 
@@ -446,7 +446,7 @@ Models in practice all demonstrate that removing mean normalization and keeping 
 The original RMSNorm paper (Zhang & Sennrich, 2019) reports speed improvements ranging from about 7% to 64% (depending on model and implementation), while performance is comparable to LayerNorm on most tasks; subsequent systematic ablation experiments have repeatedly observed this trend of "faster with no loss in quality."
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-8-rmsnorm-exp.png" alt="RMSnorm_exp" width="800">
+  <img src="/images/chapter4/chapter4-4-4-8-rmsnorm-exp.webp" alt="RMSnorm_exp" width="800">
   <p><em>Figure 11. RMSnorm_exp</em></p>
 </div>
 
@@ -519,7 +519,7 @@ After the GLU gating mechanism was introduced into the Transformer FFN and combi
 After 2023, gated linear units became the mainstream choice, though not all models adopt them (for example, Nemotron and Falcon, mentioned below).
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-10-glu.png" alt="GLU" width="800">
+  <img src="/images/chapter4/chapter4-4-4-10-glu.webp" alt="GLU" width="800">
   <p><em>Figure 13. GLU</em></p>
 </div>
 
@@ -581,7 +581,7 @@ As a result, mainstream models since 2024 (such as LLaMA 3 and Qwen 2.5) have re
 **Answer:**
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-11-noamshazeer.png" alt="NoamShazeer" width="800">
+  <img src="/images/chapter4/chapter4-4-4-11-noamshazeer.webp" alt="NoamShazeer" width="800">
   <p><em>Figure 14. NoamShazeer</em></p>
 </div>
 
@@ -590,7 +590,7 @@ In the paper [*GLU Variants Improve Transformer*](https://arxiv.org/abs/2002.052
 In the paper [*Do Transformer Modifications Transfer Across Implementations and Applications?*](https://arxiv.org/abs/2102.11972), Narang et al. (2021) systematically evaluated more than 40 Transformer architecture variants. The experiments were based on a T5-base-scale model, comparing the effects of different architectural modifications under a unified training configuration. The results showed that most architectural changes do not reliably improve performance, and that GLU-type activation functions are among the more prominent improvements. In the pretraining stage, the final losses of GLU, GeGLU, ReGLU, SwiGLU, and LiGLU were 1.814, 1.792, 1.803, 1.789, and 1.798, respectively, all lower than the traditional ReLU baseline of 1.838. Among them, SwiGLU and GeGLU showed performance advantages in pretraining, fine-tuning, and supervised training tasks without a clear sacrifice in runtime efficiency. This further indicates that gated linear units not only have an advantage in a single experiment but also show good transferability under a unified experimental framework.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-12-narang-exp.png" alt="Narang_exp" width="800">
+  <img src="/images/chapter4/chapter4-4-4-12-narang-exp.webp" alt="Narang_exp" width="800">
   <p><em>Figure 15. Narang_exp</em></p>
 </div>
 
@@ -601,7 +601,7 @@ There are many variants of gating and activation functions across models, but ga
 Explaining the development of positional encoding clearly is a very laborious task. We will focus on **RoPE**, the positional encoding used by almost all advanced models, and cover the others only briefly. Otherwise we could talk for three days and three nights without finishing.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-13-posembedding.png" alt="posEmbedding" width="800">
+  <img src="/images/chapter4/chapter4-4-4-13-posembedding.webp" alt="posEmbedding" width="800">
   <p><em>Figure 16. posEmbedding</em></p>
 </div>
 
@@ -878,7 +878,7 @@ Back in 2019, OpenAI published an excellent paper on how to build models with lo
 GPT-3 adopted this kind of technique at its initial release to achieve a larger attention window. Sliding-window attention is another variant of this idea, attending at each layer only to the neighborhood of the current position. This effectively controls the total resources needed to process long texts, with the effective receptive field equal to the local range multiplied by the number of layers. Although these are older ideas, modern implementations have new developments.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-17-slidingwindowsattention.png" alt="slidingWindowsAttention" width="800">
+  <img src="/images/chapter4/chapter4-4-4-17-slidingwindowsattention.webp" alt="slidingWindowsAttention" width="800">
   <p><em>Figure 20. slidingWindowsAttention</em></p>
 </div>
 
@@ -918,7 +918,7 @@ Reducing the KV cache by 93%—the DeepSeek-V2 architecture is shown above. MLA 
 Traditional Transformer models usually use multi-head attention (MHA), but during generation their large key-value (KV) cache becomes a bottleneck limiting inference efficiency. To reduce the KV cache, multi-query attention (MQA) and grouped query attention (GQA) were proposed. They require smaller KV caches, but their performance consistently falls short of MHA.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-19-compareattentions.png" alt="compareAttentions" width="800">
+  <img src="/images/chapter4/chapter4-4-4-19-compareattentions.webp" alt="compareAttentions" width="800">
   <p><em>Figure 22. compareAttentions</em></p>
 </div>
 
@@ -997,7 +997,7 @@ Most valuable of all, DSA is a flexibly usable plug-in: with a small amount of t
 **CSA stands for Compressed Sparse Attention, and HCA stands for Heavily Compressed Attention.**
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-32-deepseek-v4-benchmarks-and-resource-usage.png" alt="DeepSeek V4 benchmarks and resource usage" width="800">
+  <img src="/images/chapter4/chapter4-4-4-32-deepseek-v4-benchmarks-and-resource-usage.webp" alt="DeepSeek V4 benchmarks and resource usage" width="800">
   <p><em>Figure 26. DeepSeek V4 evaluation and resource usage</em></p>
 </div>
 
@@ -1108,7 +1108,7 @@ Another hyperparameter consensus concerns the ratio of model dimension to head d
 In their 2020 study [*Low-Rank Bottleneck in Multi-head Attention Models*](https://proceedings.mlr.press/v119/bhojanapalli20a.html), Bhojanapalli et al. proposed that as the number of attention heads increases, the rank becomes progressively lower. If the dimension of each head is very small, this starts to affect the expressive power of the attention operation. In practice, however, we do not seem to encounter many significant low-rank bottlenecks. Most models using a 1:1 ratio perform very well.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-26-parameters.png" alt="Parameters" width="800">
+  <img src="/images/chapter4/chapter4-4-4-26-parameters.webp" alt="Parameters" width="800">
   <p><em>Figure 32. Parameters</em></p>
 </div>
 
@@ -1128,7 +1128,7 @@ The width-to-depth ratio matters a great deal because it controls the degree of 
 Setting these constraints aside, we can think abstractly: how does the width-to-depth ratio affect model performance? Kaplan et al. again provide a good visualization. Here are three data sizes—50 million, 274 million, and 1.5 billion parameters. The horizontal axis is the width-to-depth ratio, and the vertical axis is the percentage change in loss. We can see that the minimum of all three curves lies in the **tens-to-about-one-hundred range** (roughly 30–100), and within this range models of different sizes are all close to their lowest loss.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-28-wide-deep-exp.png" alt="wide&amp;deep_exp" width="800">
+  <img src="/images/chapter4/chapter4-4-4-28-wide-deep-exp.webp" alt="wide&amp;deep_exp" width="800">
   <p><em>Figure 34. wide&amp;deep_exp</em></p>
 </div>
 
@@ -1187,7 +1187,7 @@ The answer may be counterintuitive: weight decay is not used to control overfitt
 Weight decay is not implemented to regularize the model (although that was the original design intent), but to obtain **lower training loss**. This is achieved because, at the end of training, as the learning rate approaches zero, various learning dynamics have a special effect. This is a very interesting, complex, and somewhat puzzling property of language models. But now you should understand why many technical reports state "we used weight decay."
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-30-andriushhenko-exp.png" alt="Andriushhenko_exp" width="800">
+  <img src="/images/chapter4/chapter4-4-4-30-andriushhenko-exp.webp" alt="Andriushhenko_exp" width="800">
   <p><em>Figure 36. Andriushhenko_exp</em></p>
 </div>
 
@@ -1206,7 +1206,7 @@ Therefore, in modern large-model training, weight decay should not be understood
 The core architecture has not changed much over the past year, but many releases have highlighted what are called **stability tricks**. These techniques aim to train models in a more stable way. As model scale continues to grow and training time continues to lengthen, such stability problems become increasingly prominent.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-31-olmo2-exp.png" alt="OLMo2_exp" width="800">
+  <img src="/images/chapter4/chapter4-4-4-31-olmo2-exp.webp" alt="OLMo2_exp" width="800">
   <p><em>Figure 37. OLMo2_exp</em></p>
 </div>
 
@@ -1301,7 +1301,7 @@ Experiments by the NVIDIA team actually give a more detailed picture. The bf16 b
 The architecture of large models changes all the time, and many of the hyperparameters we set are based on experience or on extensive experiments demonstrating that they are indeed useful. Drawing on the latest research results and the experience of predecessors, we can quickly adapt a model, as simply as assembling building blocks.
 
 <div align="center">
-  <img src="/images/chapter4/chapter4-4-4-5-models-2.png" alt="models" width="800">
+  <img src="/images/chapter4/chapter4-4-4-5-models-2.webp" alt="models" width="800">
   <p><em>Figure 38. Comparison of various model architectures (same as Figure 5)</em></p>
 </div>
 

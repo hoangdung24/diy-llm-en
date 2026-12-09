@@ -18,11 +18,11 @@ Today's focus will entirely revolve around **parallelism** across machines. Our 
 
 ### 8.1.1 Background on GPU Scaling
 
-<img src="/images/chapter8/chapter8-8-8-1-gpu-aa7efb.png" width="800" alt="8-1-GPU compute growth curve">
+<img src="/images/chapter8/chapter8-8-8-1-gpu-aa7efb.webp" width="800" alt="8-1-GPU compute growth curve">
 
 We mentioned GPU compute growth curves in the GPU chapter. Although GPU compute growth is already very fast, relying on a single GPU is insufficient if we want to rapidly scale compute and memory capabilities, because LLM parameter counts are growing extremely rapidly. For example, DeepSeek 671B requires **terabyte-level memory**, and compute requirements are astronomical — a single card seems utterly inadequate. Although GPU memory is also growing, a single GPU device cannot accommodate such enormous models. **The figure below illustrates model size changes (as of 2022)**.
 
-<img src="/images/chapter8/chapter8-8-781bc8.png" width="800" alt="8-2-model size changes">
+<img src="/images/chapter8/chapter8-8-781bc8.webp" width="800" alt="8-2-model size changes">
 
 What we need is a **multi-machine parallel architecture** — using **multiple GPUs** to jointly train models. The **green curve** in the right chart of the first figure represents the world's fastest supercomputers, whose compute power has reached exaflop levels. This is precisely the infrastructure that current cutting-edge LLM training must rely on.
 
@@ -32,7 +32,7 @@ What we need is a **multi-machine parallel architecture** — using **multiple G
 
 So-called multi-GPU, multi-machine parallelism means one machine carries multiple GPUs, with multiple machines computing simultaneously.
 
-<img src="/images/chapter8/chapter8-8-d60972.png" width="800" alt="8-3-multi-machine parallelism">
+<img src="/images/chapter8/chapter8-8-d60972.webp" width="800" alt="8-3-multi-machine parallelism">
 
 The above is a diagram引用 from the GPTNeoX paper (though the example is older, the principle applies to current H100 machines). One machine has multiple GPUs, with eight GPUs **connected to the CPU via high-speed interconnects**. At the底 layer, **NVSwitch provides extremely fast intra-machine interconnect**, but cross-machine communication must go through network switches (shown as purple HDR InfiniBand lines), which is a connection明显 slower than NVLink — data throughput is roughly 8× slower. This hardware hierarchy will directly influence the model parallelization strategies we actually adopt. Remember: **intra-machine communication is extremely fast, while cross-machine communication has significant latency.**
 
@@ -72,7 +72,7 @@ For example, when executing All-Reduce: suppose different GPUs (A/B/C/D) process
 
 ### 8.1.4 GPU and TPU
 
-<img src="/images/chapter8/chapter8-8-8-6-gputpu-5290c5.png" width="800" alt="8-6-GPU and TPU">
+<img src="/images/chapter8/chapter8-8-8-6-gputpu-5290c5.webp" width="800" alt="8-6-GPU and TPU">
 
 ---
 
@@ -139,7 +139,7 @@ From the model parameter perspective alone, storing FP or BF16 theoretically req
 
 #### ZeRO Solves DP (Data Parallelism) Memory Overhead
 
-<img src="/images/chapter8/chapter8-8-8-8-zero-5cbed2.png" width="800" alt="8-8-ZeRO diagram">
+<img src="/images/chapter8/chapter8-8-8-8-zero-5cbed2.webp" width="800" alt="8-8-ZeRO diagram">
 
 **Blue portion is parameter memory, orange is gradients, green is optimizer state memory**
 
@@ -147,11 +147,11 @@ Through the diagram, we can直观 see that in parameter memory footprint, **Adam
 
 Taking a 7.5B parameter model distributed across 64 accelerators as an example, its memory footprint is极其庞大, and total memory grows linearly with GPU count — this is clearly unacceptable.
 
-<img src="/images/chapter8/chapter8-8-ad0897.png" width="800" alt="8-9-optimizer state sharding">
+<img src="/images/chapter8/chapter8-8-ad0897.webp" width="800" alt="8-9-optimizer state sharding">
 
 Parameter and gradient跨-device replication is a necessary part of data parallelism, but **all optimizer states don't need to exist on every machine** — i.e., optimizer state sharding. From the figure above, we can see that through this technique, total memory footprint can drop from **120 GB to 31.4 GB**. If we further shard gradients, memory usage can compress to 16.6 GB. When parameters are also sharded, memory footprint can ultimately be optimized to 1.9 GB. This would be a相当 ideal state, because now we've completely sharded all needed optimizer states, parameters, and gradient memory.
 
-<img src="/images/chapter8/chapter8-8-8-10-zero1-dddf79.png" width="800" alt="8-10-ZeRO stage 1">
+<img src="/images/chapter8/chapter8-8-8-10-zero1-dddf79.webp" width="800" alt="8-10-ZeRO stage 1">
 
 **Step 1**: Suppose each GPU gets different data points. Suppose GPUs 0 through 4, each GPU processes a single sample and computes complete gradients based on its own sample.
 
@@ -167,7 +167,7 @@ The key here is we're doing Reduce-Scatter and All-Gather. Reduce-Scatter plus A
 
 Next, further expand the sharding scope to include gradients. Complete parameters + sharded gradients + sharded optimizer states.
 
-<img src="/images/chapter8/chapter8-8-8-12-zero2-c9e364.png" width="800" alt="8-12-ZeRO stage 2 workflow">
+<img src="/images/chapter8/chapter8-8-8-12-zero2-c9e364.webp" width="800" alt="8-12-ZeRO stage 2 workflow">
 
 The specific process: during backward gradient computation, whenever a certain layer's gradient computation completes, **immediately send it to the corresponding GPU**. All compute nodes each hold batch data components, computing backward along the computation graph step by step. Suppose we operate by layer (each layer atomically sharded to different GPUs), then after completing each layer's gradient computation in the backward computation graph, immediately invoke reduction operation to send gradients to the corresponding worker node. For example, if a certain layer belongs to GPU 2, we immediately execute **reduction operation** and send to that node. At this point, gradient data no longer needs to be **retained**, so we don't need to store gradients on compute nodes 0, 1, 3 — they can be **immediately released from memory**. The reason: a single GPU cannot cumulatively保存 all gradients.
 
@@ -181,7 +181,7 @@ Finally, ZeRO Stage 3 — more complex but with greater benefits. Now **all comp
 
 FSDP's most amazing feature is achieving this with relatively **low overhead**.
 
-<img src="/images/chapter8/chapter8-8-8-14-fsdp-c4505d.png" width="800" alt="8-14-FSDP principle">
+<img src="/images/chapter8/chapter8-8-8-14-fsdp-c4505d.webp" width="800" alt="8-14-FSDP principle">
 
 The figure above reveals the **overhead control** principle. We dynamically整合 model weights through All-Gather operations. For each layer, no single GPU possesses **all parameters**. Unlike conventional approaches where GPU0 directly executes forward propagation — suppose GPU0 only holds the bottom-layer parameters. After completing that layer's computation, it pauses and **requests parameters** from all other worker nodes. At this point, it pauses and executes an All-Gather operation (the all-gather step labeled in the figure), obtaining the data needed for forward propagation by汇集 all parameters. It can then continue forward computation for layers it originally lacked, immediately releasing weight data after completion. Then continue All-Gathering the next layer's parameters, executing forward propagation and releasing weights, cycling repeatedly. But activations must be retained, causing activation memory to continuously grow — this eventually becomes a problem.
 
@@ -191,7 +191,7 @@ Three core operations need attention here: **two All-Gathers and one Reduce-Scat
 
 FSDP's most exquisite aspect is its unexpectedly低 overhead. Despite needing to continuously request and transfer parameters — you might think this causes severe latency — through the core design of overlapping communication and computation, GPU can continuously work while communicating in the background, similar to a prefetch mechanism. When certain data is needed, it's already been transferred and ready.
 
-<img src="/images/chapter8/chapter8-8-8-15-fsdp-7570a8.png" width="800" alt="8-15-FSDP actual operation">
+<img src="/images/chapter8/chapter8-8-8-15-fsdp-7570a8.webp" width="800" alt="8-15-FSDP actual operation">
 
 As shown above: $(W_1 \cdot W_0 + W_2 \cdot W_0) x$ (assuming input is y). When running FSDP, we ultimately get the communication-computation flow shown in the figure. **First, the CPU dispatches instructions**, asking the GPU's communication unit to fetch parameters while instructing the GPU to execute matrix multiplication — the CPU runs ahead of the GPU.
 
@@ -215,7 +215,7 @@ From a certain perspective, **ZeRO**'s approach is how people **efficiently impl
 
 Here are some concrete cases. We can see the maximum model size that can be accommodated on an 8×A100 80GB node. The baseline barely fits a 6B parameter model, while using ZeRO Stage 3 can accommodate approximately a 50B parameter model. Through intelligent memory optimization techniques like FSDP, we gain显著 capability improvement for hosting larger models.
 
-<img src="/images/chapter8/chapter8-8-8-17-a962c5.png" width="800" alt="8-17-batch size diminishing returns">
+<img src="/images/chapter8/chapter8-8-8-17-a962c5.webp" width="800" alt="8-17-batch size diminishing returns">
 
 Finally, emphasize the key to data parallelism: **batch size** is the core limiting factor. Since each machine processes at most one sample instance, data parallelism degree cannot exceed batch size. When batch size reaches its upper limit, data parallelism cannot continue scaling. Everyone may notice that when batch size **exceeds a certain critical point**, optimization returns show明显的 diminishing returns. Many papers have been published on this topic. OpenAI has an excellent paper discussing critical batch size — their基本观点 is that beyond a certain critical point, each training sample's contribution to optimization capability shows steep diminishing returns. Intuitive understanding: below a certain batch size, gradient noise is large, **so reducing noise is very beneficial**; but reaching a certain point, the fundamental limiting factor becomes **gradient update count rather than variance reduction**. This means pure data parallelism cannot achieve arbitrary-scale parallelization — **batch size** is a very important resource. Essentially, we have a fixed maximum batch size ceiling but can allocate usage in different ways, because other types of parallelization同样 benefit from larger batch sizes. We need to reasonably allocate batch size at specific stages. Data parallelism still has **inherent limitations: ZeRO Stage 1/2 cannot scale memory**, Stage 3 is theoretically不错 but **runs slowly**. More importantly, related to the earlier issue, it cannot reduce **activation memory**.
 
@@ -242,11 +242,11 @@ We'll introduce two types of model parallelism: **Pipeline Parallelism** — con
 
 **Pipeline Parallelism** is perhaps the most intuitive way to partition neural networks. Deep neural networks consist of many layers, so it's natural to think of **cutting along layer boundaries** — each GPU handles a subset of layers, communicating by passing activations. In this case, each layer is专属 to one GPU. GPUs forward-pass activations to each other, and during backward propagation, gradients are passed back from GPU 3 toward GPU 0. This方案 appears perfect, but the problem is that most GPUs spend most of their time **idle** — utilization is extremely **low** because it's layer-by-layer: before the previous layer's activations are computed, all GPUs for subsequent layers are waiting.
 
-<img src="/images/chapter8/chapter8-8-8-19-3cb872.png" width="800" alt="8-19-layer-wise parallelism problem">
+<img src="/images/chapter8/chapter8-8-8-19-3cb872.webp" width="800" alt="8-19-layer-wise parallelism problem">
 
 If we adopt this naive parallel approach: suppose each layer包含 forward computation and only processes a single sample, the timeline diagram will呈现 this scene — different rows in the above figure represent different layers (corresponding to different GPUs), with the horizontal axis being the time dimension. We can see the leftmost first computes **layer 1**, activations propagate to **layer 2, then GPU 2 begins working**, and so on. By the time backward propagation starts, there's a巨大的 "bubble" — this blank period完全没有 computation, and GPU effective working time is only 1/n. So in a sense, this may be the worst possible parallel方案 — although 4 GPUs were added, the throughput obtained is comparable to a single GPU.
 
-<img src="/images/chapter8/chapter8-8-8-20-132d2c.png" width="800" alt="8-20-pipeline architecture">
+<img src="/images/chapter8/chapter8-8-8-20-132d2c.webp" width="800" alt="8-20-pipeline architecture">
 
 Therefore, we can adopt a more clever approach: build a pipeline architecture. Instead of simply splitting tasks by layer, **create task sequences that require each GPU to process in order**. Suppose we now have micro-batches, with each machine processing four samples. After completing the first data point's processing, we can immediately send its activations to the second GPU, then immediately begin processing the second data point. This achieves overlap of communication and computation — while the first GPU continues working, the second GPU can also begin working. By increasing batch size, we can effectively shrink the idle periods (bubbles) in the pipeline. This also explains why we earlier referred to batch size as a resource: during pipeline parallelism with fixed batch size, we can either use it to shrink pipeline bubbles or for data parallelism. A single batch size can be partitioned in multiple ways. Micro-batch size actually controls bubble duration. Specifically, the ratio of system overhead to effective computation equals (pipeline stage count)^(-1) divided by micro-batch count. When batch size is sufficiently large, pipeline parallelism can potentially operate efficiently. But as noted earlier, batch size has an upper limit and cannot be arbitrarily expanded.
 
@@ -259,7 +259,7 @@ For TPUs (like Google TPU v4) using high-bandwidth ring/mesh interconnects, All-
 
 >In large-scale training systems like TPU and GPU clusters, although GPU cluster interconnect bandwidth is typically lower than TPU Pods, PP is usually adopted as a supplementary方案, combined with DP and TP. *For example, within nodes, high-speed interconnects primarily execute TP, while between nodes, PP reduces cross-node global communication overhead, thereby balancing memory, communication, and parallel efficiency*. In contrast, PP partitions the model by layer into multiple stages and executes in a pipelined manner, with sequential dependencies between different stages limiting overall parallelism — the "bubble" phenomenon is precisely the manifestation of these stage dependencies during execution.
 
-<img src="/images/chapter8/chapter8-8-8-21-72c02d.png" width="800" alt="8-21-batch size and utilization relationship">
+<img src="/images/chapter8/chapter8-8-8-21-72c02d.webp" width="800" alt="8-21-batch size and utilization relationship">
 
 The above figure is an example from an NVIDIA paper: when batch size is 8, as the number of pipeline-parallel devices increases, per-GPU utilization **sharply drops**; whereas when batch size reaches 128, even with relatively large-scale pipeline parallelism, high utilization can still be maintained. This shows that **batch size is crucial for hiding bubble duration**.
 
@@ -271,7 +271,7 @@ Particularly worth关注 is **zero-bubble pipeline technology** (called **dual p
 
 **1F1B Scheduling Strategy (One Forward, One Backward)**
 
-<img src="/images/chapter8/chapter8-8-8-22-67716c.png" width="800" alt="8-22-other pipeline strategies">
+<img src="/images/chapter8/chapter8-8-8-22-67716c.webp" width="800" alt="8-22-other pipeline strategies">
 
 1F1B is one of the most classic scheduling strategies in pipeline parallelism, proposed by NVIDIA in Megatron-LM, specifically designed to address two fatal flaws of naive pipeline parallelism (like GPipe): **activation memory growing linearly with micro-batch count** and **excessive pipeline bubbles**.
 
@@ -310,7 +310,7 @@ Traditional pipeline scheduling, even with 1F1B, still has bubbles. A further ap
 **W (Weight gradient)**: Compute gradients of current-layer weights. This is leaf-node computation with no downstream dependencies — **can be done at any time**.
 Therefore, we can **prioritize快速 completing all B computations** while deferring W computations to idle periods where bubbles would原本 occur. Through this fine-grained scheduling, pipeline bubbles can be almost completely filled, achieving near-zero idle utilization. DeepSpeed's "dual pipeline" is based on this idea, but its implementation is极其 complex.
 
-<img src="/images/chapter8/chapter8-8-8-23-51f639.png" width="800" alt="8-23-zero-bubble pipeline technology">
+<img src="/images/chapter8/chapter8-8-8-23-51f639.webp" width="800" alt="8-23-zero-bubble pipeline technology">
 
 The core idea starts from an optimized **1F-1B pipeline** (see Figure 2's 1F1B pipeline scheduling in the figure above), then decomposes it into two parts: this allows inserting W computations at positions where computation bubbles原本 would appear (those white idle regions). Through **precise analysis of sequential dependencies**, we can ultimately achieve efficient utilization of GPU compute resources.
 
@@ -330,7 +330,7 @@ Most of our operations are **matrix multiplications**. In large models, the vast
 
 For example, the matrix multiplication $X \cdot A = Y$ at the top — I can split both $X$ and $A$ into two halves, compute sub-matrix products separately, then sum the results. Conceptually, pipeline parallelism partitions along the **network depth (layer dimension)**, while tensor parallelism partitions along the width dimension of matrix multiplication. So we'll decompose matrices into sub-matrices and perform partial summation.
 
-<img src="/images/chapter8/chapter8-8-8-25-mlp-dd97d0.png" width="800" alt="8-25-MLP example">
+<img src="/images/chapter8/chapter8-8-8-25-mlp-dd97d0.webp" width="800" alt="8-25-MLP example">
 
 Above is an example in an MLP. Each GPU handles different sub-matrices of the large MLP matrix multiplication, then synchronizes activations via collective communication when needed.
 
@@ -389,13 +389,13 @@ Therefore, in recent years, **decoupling strategies** have emerged: configuring 
 
 #### 4. Sequence Parallelism
 
-<img src="/images/chapter8/chapter8-8-8-27-2caf1e.png" width="800" alt="8-27-memory summary">
+<img src="/images/chapter8/chapter8-8-8-27-2caf1e.webp" width="800" alt="8-27-memory summary">
 
 In a sense, **memory is a very important part of parallelization**, because when **training large models**, **activations** actually occupy a large portion of memory usage. In standard forward-backward passes, memory usage is very dynamic. From the figure above, we can see that during training, memory always has **static parameters** — this portion is unchanging. At iteration zero, since there are no optimizer states yet, that portion of memory usage doesn't exist. But during forward and backward passes, activation memory gradually grows — activations accumulate. When **backward pass begins**, activation memory decreases because activations are used and released while gradients accumulate. So **gradient memory usage rises**. The **peak** actually occurs at a certain stage during backward pass **when not all activations have been released while gradients are still accumulating**.
 
 The meaning of this diagram: we've considered all other parts — we've considered **parameters**, **optimizer states**, and gradients. But we haven't **deeply considered activations**.
 
-<img src="/images/chapter8/chapter8-8-8-28-6d95d0.png" width="800" alt="8-28-activation memory usage">
+<img src="/images/chapter8/chapter8-8-8-28-6d95d0.webp" width="800" alt="8-28-activation memory usage">
 
 Tensor and pipeline parallelism can linearly reduce most things. But it actually **cannot reduce all activation memory usage**. The figure above comes from an NVIDIA paper discussing how to reduce activation memory. A very interesting point: reading left to right, models get larger and larger. If aggressive parallelization strategies are adopted, **parameter and optimizer state memory can remain constant**. But activation memory will **continuously grow** because certain portions **cannot achieve complete parallelization**. No matter how many devices, the growth of activation memory on each device cannot be eliminated.
 
@@ -440,17 +440,17 @@ $$
 
 Assuming full implementation of tensor parallelism (including MLP, KQ computation, and attention operations), per-layer activation memory divided by device count t shows significant effect, but there's still an $sbh \cdot 10$ residual term not reduced — these correspond to non-matrix-multiplication components like LayerNorm, Dropout, attention input, and MLP. These operations will continuously grow with model scale and are difficult to parallelize.
 
-<img src="/images/chapter8/chapter8-8-8-29-e56296.png" width="800" alt="8-29-sequence parallelism">
+<img src="/images/chapter8/chapter8-8-8-29-e56296.webp" width="800" alt="8-29-sequence parallelism">
 
 Finally, we need to handle the previously unparallelized simple pointwise operations. Taking layer normalization as an example — normalization at different positions in the sequence doesn't interfere with each other. Suppose sequence length is 1024 — we can partition it and have different devices respectively handle layer normalization or Dropout operations. These pointwise operations can now be completely partitioned along the sequence dimension, but synchronization mechanisms are needed to aggregate parallel computation results — forward propagation uses All-Gather, gradient backward propagation uses Reduce-Scatter, forming a dual relationship. The specific flow: during layer normalization, scatter data then reaggregate to execute standard computation; during Dropout, scatter again to parallel components. During backward propagation, execute in reverse order.
 
-<img src="/images/chapter8/chapter8-8-8-30-2-2a3559.png" width="800" alt="8-30-sequence parallelism 2">
+<img src="/images/chapter8/chapter8-8-8-30-2-2a3559.webp" width="800" alt="8-30-sequence parallelism 2">
 
 This approach called **Sequence Parallelism** is essentially the final optimization for previously unparallelized components. Now integrating all modules — starting from complete no-parallelism, first use tensor parallelism to divide all non-pointwise operation memory by t, then apply the sequence parallelism concept to divide remaining component memory again by t, ultimately achieving comprehensive optimization. Then we can do things like activation recomputation — this is FlashAttention's trick — to eliminate the second term. The minimum memory you can easily achieve will be the formula at the bottom: $sbh \cdot 34$ divided by t. If you're looking at different formulas for Transformer arithmetic and wondering how much activation memory is used, you'll often see expressions like $sbh \cdot 34$, and if there are t tensor-parallel units, divide by t, because that's the minimum value you can easily obtain for that type of memory.
 
 ### 8.2.3 Other Parallel Strategies
 
-<img src="/images/chapter8/chapter8-8-8-31-d02127.png" width="800" alt="8-31-other parallel strategies">
+<img src="/images/chapter8/chapter8-8-8-31-d02127.webp" width="800" alt="8-31-other parallel strategies">
 
 **Context Parallelism or Ring Attention** — this is essentially a method for **splitting computation and activation costs** for computing very large attention, basically having keys and values pass between different machines. So each machine **is responsible for different queries Q**, and keys and values will be transferred between machines in a ring fashion to compute **KQV inner products**.
 
@@ -461,7 +461,7 @@ We've done tiling in FlashAttention. So we know attention can be computed in thi
 
 ### 8.2.4 Summary
 
-<img src="/images/chapter8/chapter8-8-8-32-440f66.png" width="800" alt="8-32-parallel strategy summary">
+<img src="/images/chapter8/chapter8-8-8-32-440f66.webp" width="800" alt="8-32-parallel strategy summary">
 
 So briefly reviewing everything we've discussed: **We have DDP in ZeRO-1, which is somewhat like naive data parallelism**. Each batch has some overhead, no memory scaling, reasonable bandwidth characteristics, but requires consuming batch size to achieve this — we need **large batch sizes for large data parallelism**.
 
@@ -473,11 +473,11 @@ Pipeline parallelism's advantage: we no longer depend on **batch size** — we c
 
 Tensor parallelism is very **expensive in terms of bandwidth and the amount of synchronization needed**. But it has one very nice property: **no impact on batch size**. So this is a parallel strategy that can be used because it has no cost in terms of global batch size. So we must balance limited resources — memory, bandwidth, and compute. Batch size is a **non-traditional and finite resource**.
 
-<img src="/images/chapter8/chapter8-8-8-33-2a0f98.png" width="800" alt="8-33-model and tensor parallelism">
+<img src="/images/chapter8/chapter8-8-8-33-2a0f98.webp" width="800" alt="8-33-model and tensor parallelism">
 
 Observing the chart above, we can see the key quantity is **batch size**. Based on the **ratio** of batch size to GPU count, different parallel strategies achieve **optimal effectiveness**. They compute communication volume and computation volume for each model type through specific formulas — this chart is generated from simplified formulas. We can clearly see: when **batch size is too small and GPU count too high**, system efficiency is necessarily low because it's始终 limited by communication bottlenecks — i.e., the lower portion of the chart, where most time is spent on communication. As batch size gradually increases, when combining FSDP (i.e., ZeRO Stage 3) with tensor parallelism (MP), we ultimately achieve a compute-bound state. At this point, compute units no longer **waste floating-point capability waiting for communication**. When batch size is sufficiently large, **pure data parallelism** alone suffices, because pure FSDP makes compute time significantly higher than communication time. This diagram vividly illustrates the value of hybrid parallel strategies: when hybridization is needed, and why batch size belongs in the resource category.
 
-<img src="/images/chapter8/chapter8-8-8-34-3d-898e34.png" width="800" alt="8-34-3D parallelism">
+<img src="/images/chapter8/chapter8-8-8-34-3d-898e34.webp" width="800" alt="8-34-3D parallelism">
 
 When integrating all parallel dimensions, we form what's called a **3D or 4D parallel scheme** (5D parallel concepts have even emerged recently). Although the specific meaning of the fifth dimension awaits verification, existing dimension combinations already form concise and practical rules of thumb. The primary principle: **ensure the model and activations can be accommodated by memory** — this is the prerequisite for training. When single-machine memory is insufficient, first adopt **tensor parallelism** — within the range of single-machine GPU count, this is the most efficient scheme. Then based on pipeline parallelism applicability and bandwidth constraints, adopt **ZeRO-3 or pipeline parallelism** across machines until the model is fully loaded into memory.
 
@@ -485,19 +485,19 @@ Before GPU resources are exhausted, all remaining scaling is achieved through da
 
 **To concretely illustrate, let's show a few typical cases**
 
-<img src="/images/chapter8/chapter8-8-8-35-narayanan-fd25db.png" width="800" alt="8-35-Narayanan paper">
+<img src="/images/chapter8/chapter8-8-8-35-narayanan-fd25db.webp" width="800" alt="8-35-Narayanan paper">
 
 Visual论证 from a 2021 paper (with extensive ablation experiments), plus practical data from some models last year. This model training table spanning 1.7B to 1T parameters shows that all approaches achieved **40%-52% of theoretical peak floating-point utilization**.
 
-<img src="/images/chapter8/chapter8-8-8-36-3d-ea2f43.png" width="800" alt="8-36-3D parallelism benefits">
+<img src="/images/chapter8/chapter8-8-8-36-3d-ea2f43.webp" width="800" alt="8-36-3D parallelism benefits">
 
 We can clearly see: tensor parallelism starts at 1, gradually increases to 8, then caps; pipeline parallelism initially at 1, only gradually increases as the model膨胀; data parallelism scale starts at maximum and progressively decreases — because increasing pipeline parallelism essentially consumes batch capacity. Therefore, if GPUs are某种程度上 used for pipeline parallelism, we cannot effectively achieve such large batch sizes. So carefully designed **3D parallel strategies bring linear growth in aggregate floating-point operations**.
 
-<img src="/images/chapter8/chapter8-8-8-37-ee2dd1.png" width="800" alt="8-37-tensor parallelism optimal solution">
+<img src="/images/chapter8/chapter8-8-8-37-ee2dd1.webp" width="800" alt="8-37-tensor parallelism optimal solution">
 
 Through精细的 3D parallel configuration, each GPU can maintain very stable actual compute performance — this means adding GPUs achieves linear scaling of total throughput, which is very ideal. Tensor parallelism set to **8 is typically the optimal solution**. Shown here is the correspondence between pipeline parallelism scale and tensor parallelism scale. We can see when tensor parallelism is set to 8,配合 batch size of 128 gives the best results. Even with smaller batch sizes, **keeping the tensor parallelism dimension at 8 remains the optimal choice**.
 
-<img src="/images/chapter8/chapter8-8-8-38-0bb213.png" width="800" alt="8-38-activation recomputation">
+<img src="/images/chapter8/chapter8-8-8-38-0bb213.webp" width="800" alt="8-38-activation recomputation">
 
 **Activation recomputation technology can support larger batch sizes**. Notably, larger batches in turn help hide pipeline parallelism overhead. Therefore, although activation recomputation increases computation, its benefits are足以 offset the costs. We've already witnessed this phenomenon in FlashAttention. Next, let's discuss practical approaches from recent LLMs.
 
@@ -593,7 +593,7 @@ First, clarify terminology:
 
 ### 8.4.1 GPU Hardware Architecture
 
-<img src="/images/chapter8/chapter8-8-8-47-gpu-b69872.png" width="800" alt="8-47-typical GPU hardware architecture">
+<img src="/images/chapter8/chapter8-8-8-47-gpu-b69872.webp" width="800" alt="8-47-typical GPU hardware architecture">
 
 Starting with hardware. Above is a **typical GPU hardware architecture**: in a home environment, a computer has a CPU, and on the node, GPUs communicate via PCI-E bus. If communication between different nodes is needed, it goes through Ethernet. GPUs on the same node communicate via PCI(e) bus (v7.0, 16 lanes => 242 GB/s), GPUs on different nodes communicate via Ethernet (~200 MB/s). If we buy GPUs for gaming or other purposes, this is what our setup looks like.
 
@@ -601,7 +601,7 @@ PCI-E data still must pass through the CPU. PCI-E was developed for connecting o
 
 But this isn't ideal because there's **a lot of overhead**. For instance, when data needs to transfer **from GPU to GPU**, it must pass through the **kernel**, be copied to **buffers**, then transmitted via Ethernet — this introduces lots of overhead. Therefore, in modern scientific computing and deep learning, if we connect a bunch of GPUs together to jointly execute tasks, we directly connect GPUs.
 
-<img src="/images/chapter8/chapter8-8-8-48-a639fd.png" width="800" alt="8-48-modern data center">
+<img src="/images/chapter8/chapter8-8-8-48-a639fd.webp" width="800" alt="8-48-modern data center">
 
 In the **NVIDIA ecosystem, we have NVLink directly connecting GPUs**, thereby **bypassing the CPU** — no need to go through the host kernel. Even cross-node, we can directly connect GPUs via NVSwitch. Thus bypassing Ethernet, because Ethernet was developed long ago and显然 wasn't designed for these applications. So NVSwitch and NVLink skip all of this, directly optimizing for the **workload types we're interested in**.
 
@@ -690,7 +690,7 @@ There's a useful barrier function (`dist.barrier()`), which waits for all proces
 
 Now showing results:
 
-<img src="/images/chapter8/chapter8-8-8-49-all-reduce-fde74a.png" width="800" alt="8-49-All_reduce print results">
+<img src="/images/chapter8/chapter8-8-8-49-all-reduce-fde74a.webp" width="800" alt="8-49-All_reduce print results">
 
 Rank 0 shows 0123, rank 1 shows 1234, and so on. Note that due to **asynchronous execution**, the print order is **out of order**. Each rank has different tensors, then executes the all-reduce operation: `dist.all_reduce(tensor=tensor, op=dist.ReduceOp.SUM, async_op=False)` — passes in the tensor and specifies sum operation. In this case, **not using asynchronous operations**, but **asynchronous mode** can be adopted, which is useful for overlapping communication and computation. After the all-reduce operation, as printed out, for the first component (first four rows), they sum to 6. The last four rows show sums of 10, 14, and 18. So after all-reduce, this tensor is basically overwritten by the corresponding sums. Very, very简洁 and convenient to use.
 
@@ -710,7 +710,7 @@ Rank 0 shows 0123, rank 1 shows 1234, and so on. Note that due to **asynchronous
 
 Now demonstrating **reduce_scatter**. For reduce_scatter, create an input with dimension `world_size` — here `world_size` is 4. Then allocate an output, because reduce_scatter doesn't **operate in place** — the output will be a scalar.
 
-<img src="/images/chapter8/chapter8-8-8-49-reduce-scatter-20a478.png" width="800" alt="8-49-reduce_scatter print results">
+<img src="/images/chapter8/chapter8-8-8-49-reduce-scatter-20a478.webp" width="800" alt="8-49-reduce_scatter print results">
 
 Before reduce_scatter, the data is the first four rows of the above figure — the input is the same as before, and the output happens to be 0, but since it's uninitialized, it could be any value. After executing reduce_scatter, when passing input and output and performing summation, the result is the last four rows. For the first column, after summation, the result is placed on rank 0; the second column after summation is placed on rank 1, and so on. As you've noticed, it performs exactly the same operation as all_reduce, except the output is scattered across all different ranks.
 
@@ -730,7 +730,7 @@ Before reduce_scatter, the data is the first four rows of the above figure — t
 
 Now let's demonstrate **all_gather**. We'll directly use reduce_scatter's **output as input**, then allocate an empty array for output.
 
-<img src="/images/chapter8/chapter8-8-8-50-all-gather-21eb5c.png" width="800" alt="8-50-all_gather print results">
+<img src="/images/chapter8/chapter8-8-8-50-all-gather-21eb5c.webp" width="800" alt="8-50-all_gather print results">
 
 Before all_gather (first four rows), output is an arbitrary value. After executing all_gather (last four rows), all these tensors appear on all devices. This is just an example. Hopefully, you're now fully convinced that reduce_scatter plus all_gather equals all_reduce, because it computes exactly the same results as all_reduce.
 
@@ -775,7 +775,7 @@ Taking **all_reduce** as an example: create a tensor with 100 million elements, 
 
 Then start timing, execute all_reduce, synchronize again, then stop timing. Below, we can查看 the time consumption.
 
-<img src="/images/chapter8/chapter8-8-8-51-93836a.png" width="800" alt="8-51-print time">
+<img src="/images/chapter8/chapter8-8-8-51-93836a.webp" width="800" alt="8-51-print time">
 
 Microseconds should be used here — milliseconds aren't intuitive. But it executes very fast.
 
@@ -794,7 +794,7 @@ Now measure bandwidth — i.e., total gigabytes actually transferred per second.
 
 Here's a detail: what's the actual number of bytes sent/received? Each rank's tensor size is `size_bytes`, needing to send to other `world_size-1` ranks. But there's a factor of 2 because during all_reduce (sending all different elements to the same location for summation, then results need to return to all nodes), each compute node needs to first send input, then receive output — this is why there's a factor of 2. Therefore, total duration is `world_size` multiplied by actual elapsed time.
 
-<img src="/images/chapter8/chapter8-8-8-52-b98a1e.png" width="800" alt="8-52-print bandwidth results">
+<img src="/images/chapter8/chapter8-8-8-52-b98a1e.webp" width="800" alt="8-52-print bandwidth results">
 
 Bandwidth is bytes divided by duration. Our result is approximately **277 GB/s**. Earlier, we mentioned **H100** has bandwidth of approximately **900 GB/s**. Actual performance varies with **tensor size, device count, and various other factors — multiple variables exist**. So actual performance may differ — it's best to confirm actual GB/s values through benchmarking.
 
@@ -833,7 +833,7 @@ The reduce_scatter operation will be very similar — let's quickly go through i
 
 Let's look at the bandwidth calculation. Here, the sent bytes also have a factor of 2, because reduce_scatter essentially sends input to specified locations. If only considering the reduce operation, all elements would聚集 at one place; scatter means different portions of the tensor are distributed to different locations, but it's still essentially类似 a reduce operation.
 
-<img src="/images/chapter8/chapter8-8-8-53-2-9e1f9d.png" width="800" alt="8-53-print bandwidth results 2">
+<img src="/images/chapter8/chapter8-8-8-53-2-9e1f9d.webp" width="800" alt="8-53-print bandwidth results 2">
 
 Computing the same way, the result here is approximately 70. Not sure why exactly 70 rather than some other value — possibly because all_reduce typically generates more communication traffic, and all_reduce may have more optimization. NVIDIA hardware has acceleration technology that can perform partial computation in the actual network, saving half the time, but不确定 whether this fully explains the difference here.
 
@@ -909,7 +909,7 @@ After completing gradient synchronization, update parameters as usual. From SGD'
 
 Now print output information:
 
-<img src="/images/chapter8/chapter8-8-8-55-33d7fc.png" width="800" alt="8-55-print output information">
+<img src="/images/chapter8/chapter8-8-8-55-33d7fc.webp" width="800" alt="8-55-print output information">
 
 In a data-parallel environment, each node's loss values are indeed different (because data distributions differ), but after the all_reduce operation, all parameters remain synchronized. This is a typical textbook application of the all_reduce operation in machine learning.
 
@@ -961,7 +961,7 @@ After executing All-Gather, place it into the activations tensor, which contains
 
 Now output print results:
 
-<img src="/images/chapter8/chapter8-8-8-56-2-bd6d4c.png" width="800" alt="8-56-print output information 2">
+<img src="/images/chapter8/chapter8-8-8-56-2-bd6d4c.webp" width="800" alt="8-56-print output information 2">
 
 Tensor parallelism's forward propagation generates full-size activations, and ultimately all nodes have identical activations. I'll skip backward propagation for now, since implementation is relatively tedious.
 

@@ -157,7 +157,7 @@ Next, we'll start from one autoregressive inference step of a Transformer, expla
 In [autoregressive Transformer](https://jax-ml.github.io/scaling-book/inference/) LLM inference, a core optimization point is that for already-existing context, we don't need to redo the complete forward computation for every newly generated token. To this end, inference is typically divided into two phases: **Prefill** and **Decode**.
 
 <div align="center">
-<img width="1200" height="600" alt="Autoregressive Transformer inference" src="/images/chapter10/chapter10-att-bc301529-045d-4b35-ad59-dc440eea09c4.png" />
+<img width="1200" height="600" alt="Autoregressive Transformer inference" src="/images/chapter10/chapter10-att-bc301529-045d-4b35-ad59-dc440eea09c4.webp" />
    <p>Figure 10.2 Autoregressive Transformer Inference</p>
 </div>
 
@@ -1042,7 +1042,7 @@ stage3 representation                |
 ## 10.4.2 Gemma 4 MTP
 
 <div align="center">
-<img width="500" height="700" alt="Gemma 4 inference acceleration design" src="/images/chapter10/chapter10-att-b0cfdbb7-e1c9-433c-9345-634b10015f9d.png" />
+<img width="500" height="700" alt="Gemma 4 inference acceleration design" src="/images/chapter10/chapter10-att-b0cfdbb7-e1c9-433c-9345-634b10015f9d.webp" />
    <p>Figure 10.16 Gemma 4 Inference Acceleration Design</p>
 </div>
 
@@ -1069,7 +1069,7 @@ Therefore, not directly having the target model itself complete multiple token r
 Beyond the improvements mentioned above, when vocabulary weight scale is large, complete matrix multiplication operations and softmax computation bring high computational and memory bandwidth overhead. To further reduce this cost, Gemma 4's inference system combines optimization ideas based on vocabulary partitioning and candidate filtering, with core ideas including:
 
 <div align="center">
-<img width="400" height="420" alt="Draft model optimization" src="/images/chapter10/chapter10-att-9bd7674f-ba1d-4164-aefe-4bc82558a6e6.png" />
+<img width="400" height="420" alt="Draft model optimization" src="/images/chapter10/chapter10-att-9bd7674f-ba1d-4164-aefe-4bc82558a6e6.webp" />
    <p>Figure 10.18 Draft Model Optimization</p>
 </div>
 

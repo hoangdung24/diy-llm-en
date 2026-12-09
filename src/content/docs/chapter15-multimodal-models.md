@@ -37,7 +37,7 @@ After completing this chapter, you will be able to:
 &emsp;&emsp;Today, whether it is Google's Gemini or OpenAI's GPT series, they are all promoted as "natively multimodal", but the specific implementation details have not been made public. The purpose of this lecture is to dissect the design ideas of those publicly disclosed solutions in the open-source community, so that you can see the inner workings of multimodal models.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-1-d3e19a.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-1-d3e19a.webp" width="80%" />
   <p>Figure 15.1 A panoramic view of multimodal modeling: from pure text to arbitrary-modality input/output</p>
 </div>
 
@@ -99,7 +99,7 @@ After completing this chapter, you will be able to:
 &emsp;&emsp;CLIP's training objective is strikingly simple. Given a batch of $n$ (image, text) pairs:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-2-clip-2d8844.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-2-clip-2d8844.webp" width="85%" />
   <p>Figure 15.3 CLIP architecture: image and text are encoded separately and dot-producted in a shared space</p>
 </div>
 
@@ -133,7 +133,7 @@ def clip_loss(image_embeds, text_embeds, temperature):
 ```
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-3-clip-69a917.png" width="70%" />
+  <img src="/images/chapter15/chapter15-15-15-3-clip-69a917.webp" width="70%" />
   <p>Figure 15.4 Core code for CLIP loss computation: similarity matrix + bidirectional cross-entropy</p>
 </div>
 
@@ -166,7 +166,7 @@ def clip_loss(image_embeds, text_embeds, temperature):
 &emsp;&emsp;CLIP's team experimented with both ResNet and Vision Transformer as the visual backbone network, and the conclusion was that **ViT (Vision Transformer) performed better**. When people say "CLIP" today, they usually mean the ViT version.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-5-vision-transformer.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-5-vision-transformer.webp" width="85%" />
   <p>Figure 15.5 Vision Transformer architecture</p>
 </div>
 
@@ -230,7 +230,7 @@ def clip_loss(image_embeds, text_embeds, temperature):
 &emsp;&emsp;CLIP's loss is essentially an $n$-way softmax classification problem. SigLIP replaces it with a **pairwise binary classification problem**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-6-siglip-ea6c00.png" width="70%" />
+  <img src="/images/chapter15/chapter15-15-15-6-siglip-ea6c00.webp" width="70%" />
   <p>Figure 15.7 SigLIP loss: each (image, text) pair is judged independently</p>
 </div>
 
@@ -279,7 +279,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;SigLIP's natural decomposability makes **a DDP (Distributed Data Parallel)-like parallel strategy** possible:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-7-siglip-30f91d.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-7-siglip-30f91d.webp" width="80%" />
   <p>Figure 15.8 SigLIP cross-device parallelism: each device computes only its own subset of pairs</p>
 </div>
 
@@ -367,7 +367,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;They came up with a clever solution: **use GPT-4 to synthesize dialogue data**.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-9-llava-a743fa.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-9-llava-a743fa.webp" width="85%" />
   <p>Figure 15.10 LLaVA's data generation pipeline: based on COCO annotations + GPT-4 synthesis</p>
 </div>
 
@@ -396,7 +396,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;Stage 1 only trains the linear projection $W$, teaching it that "image vectors and text vectors should be aligned in space"; Stage 2 unfreezes the LM, letting it learn "how to answer questions after seeing an image."
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-10-llava-430c65.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-10-llava-430c65.webp" width="80%" />
   <p>Figure 15.11 LLaVA inference example: identifying "unusual" content</p>
 </div>
 
@@ -407,7 +407,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;LLaVA 1.5 and LLaVA-Next are incremental improvements. The [LLaVA OneVision](https://arxiv.org/pdf/2408.03326) released in 2024 expanded the goal: handling more complex inputs like multiple images and video.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-11-llava-onevision-3e1f74.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-11-llava-onevision-3e1f74.webp" width="85%" />
   <p>Figure 15.12 LLaVA OneVision architecture: SigLIP + 2-layer MLP + Qwen-2</p>
 </div>
 
@@ -427,7 +427,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;Recall CLIP—it resizes the image to 336×336 and then crops it to a square. This is fine for "centered subject" ImageNet-style images, but bad for **document screenshots, charts, and long images**, because the text becomes too small to read.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-12-anyres-015688.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-12-anyres-015688.webp" width="80%" />
   <p>Figure 15.13 AnyRes principle: global view + multiple 336×336 crops</p>
 </div>
 
@@ -441,7 +441,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;**Resolution strategies for three modalities**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-13-b7a395.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-13-b7a395.webp" width="80%" />
   <p>Figure 15.14 LLaVA OneVision's differentiated handling for single image / multi-image / video</p>
 </div>
 
@@ -458,14 +458,14 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;LLaVA OneVision continues to uphold the "quality over quantity" philosophy:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-14-llava-onevision-be8970.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-14-llava-onevision-be8970.webp" width="80%" />
   <p>Figure 15.15 LLaVA OneVision's data composition</p>
 </div>
 
 &emsp;&emsp;The training process is divided into three stages:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-15-llava-onevision-e51802.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-15-llava-onevision-e51802.webp" width="80%" />
   <p>Figure 15.16 LLaVA OneVision's three-stage training pipeline</p>
 </div>
 
@@ -478,7 +478,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;The most interesting finding from LLaVA OneVision is **Cross-Modal Transfer**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-16-17cdba.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-16-17cdba.webp" width="85%" />
   <p>Figure 15.17 Cross-modal transfer example: trained on single images, can perform multi-image tasks at test time</p>
 </div>
 
@@ -489,17 +489,17 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 - **Video object tracking**: The training data only contains "single-image visual prompting (circling a target)," but the model can do continuous tracking on video.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-17-gui-agent-1589f0.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-17-gui-agent-1589f0.webp" width="80%" />
   <p>Figure 15.18 GUI Agent capability: single-image OCR training → multi-step screenshot analysis</p>
 </div>
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-18-5dfe7b.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-18-5dfe7b.webp" width="80%" />
   <p>Figure 15.19 Video object tracking: single-image visual prompting → video cross-frame tracking</p>
 </div>
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-32-llava-onevision-9a2012.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-32-llava-onevision-9a2012.webp" width="80%" />
   <p>Figure 15.20 LLaVA OneVision's capability curves at different training stages</p>
 </div>
 
@@ -514,7 +514,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 ### 15.5.1 Qwen-VL: Cross-Attention Adapter
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-19-qwen-vl-fa7f63.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-19-qwen-vl-fa7f63.webp" width="85%" />
   <p>Figure 15.21 Overview of Qwen-VL's three-stage training</p>
 </div>
 
@@ -545,7 +545,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 </div>
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-21-qwen-vl2-c614c4.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-21-qwen-vl2-c614c4.webp" width="80%" />
   <p>Figure 15.23 Qwen-VL Stage 2 details</p>
 </div>
 
@@ -556,7 +556,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;**Capability showcase**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-22-qwen-vl-3d66c4.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-22-qwen-vl-3d66c4.webp" width="85%" />
   <p>Figure 15.24 Qwen-VL's capabilities: bilingual Chinese/English, code understanding, object detection, OCR</p>
 </div>
 
@@ -577,7 +577,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 - Different resolution images produce different numbers of visual tokens, but the **downsampling rate is fixed** at 4 patches per group, producing 66 tokens.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-23-qwen2-vl-74077d.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-23-qwen2-vl-74077d.webp" width="85%" />
   <p>Figure 15.25 Qwen2-VL architecture: dynamic resolution + M-RoPE</p>
 </div>
 
@@ -593,7 +593,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;**M-RoPE** generalizes RoPE to multiple dimensions: for each patch/token, the position becomes a triple $(t, h, w)$, corresponding to time, height, and width respectively. RoPE is computed separately for each dimension, and the results are concatenated.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-24-rope-5c17fc.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-24-rope-5c17fc.webp" width="85%" />
   <p>Figure 15.26 M-RoPE principle: 3D positional encoding (time, height, width)</p>
 </div>
 
@@ -604,7 +604,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;Qwen2-VL supports 2 fps sampling with up to 16,384 video tokens—enough to cover several minutes of video.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-25-qwen2-vl-99f0a2.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-25-qwen2-vl-99f0a2.webp" width="85%" />
   <p>Figure 15.27 Qwen2-VL's capabilities showcase</p>
 </div>
 
@@ -615,7 +615,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;**Five key improvements**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-26-qwen3-vl-0b927e.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-26-qwen3-vl-0b927e.webp" width="80%" />
   <p>Figure 15.28 Qwen3-VL overview</p>
 </div>
 
@@ -662,7 +662,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 - **Post-training 3 stages**: Long CoT (Chain of Thought, 思维链) SFT → knowledge distillation → reinforcement learning.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-28-qwen3-vl-f3d07c.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-28-qwen3-vl-f3d07c.webp" width="80%" />
   <p>Figure 15.30 Qwen3-VL evaluation results</p>
 </div>
 
@@ -694,7 +694,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;Behind this philosophy is the vision of the Omni Model: text, image, audio, and video share the same token space, and the model no longer distinguishes "modality"—it only sees a "token sequence." This kind of unification is indeed appealing from an **aesthetic** standpoint.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-30-chameleon-e09bf0.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-30-chameleon-e09bf0.webp" width="85%" />
   <p>Figure 15.32 Chameleon-generated mixed image-text example</p>
 </div>
 
@@ -703,7 +703,7 @@ def siglip_loss(image_embeds, text_embeds, temperature, bias):
 &emsp;&emsp;To convert images into discrete tokens, we need a tool called **VQ-VAE** (Vector Quantized Variational Autoencoder):
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-31-vq-vae-e3ae7b.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-31-vq-vae-e3ae7b.webp" width="85%" />
   <p>Figure 15.33 VQ-VAE architecture: Encoder + Quantization + Decoder</p>
 </div>
 

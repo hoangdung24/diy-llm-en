@@ -28,7 +28,7 @@ A 1993 NeurIPS paper from Bell Labs [《Learning Curves: Asymptotic Values and R
 > **About NeurIPS**: The Conference on Neural Information Processing Systems (NeurIPS), formerly known as NIPS, is an academic conference in machine learning and computational neuroscience held each December. First proposed by scholars from Caltech and Bell Labs in 1986, the inaugural conference was held in 1987. Until 2000, it was always held in Denver, USA; since then, it has been held in multiple locations across the US, Spain, and Canada.
 
 <div align="center">
-   <img src="/images/chapter9/chapter9-9-79e6d3.png" width="400"/>
+   <img src="/images/chapter9/chapter9-9-79e6d3.webp" width="400"/>
    <img src="/images/chapter9/chapter9-9-147930.png" width="400"/>
    <p>Figure 9.1 Early Bell Labs research on (data) scaling laws</p>
 </div>
@@ -71,7 +71,7 @@ Hestness et al. (2017) [《Deep Learning Scaling is Predictable, Empirically》]
 > Tatsu mentions this paper every time he teaches scaling laws: "Hestness et al. 2017 is the true origin of neural scaling, but they didn't get the citations they deserved. This work was remarkably超前 — they established scaling laws across multiple domains (MT, LM, Speech) and hypothesized the shape of scaling." And with incredible foresight, it already foreshadowed key concepts of the modern LLM era such as "emergence," "compute scaling," and "performance-precision trade-offs."
 
 <div align="center">
-   <img src="/images/chapter9/chapter9-9-9-5-hestness2017-391646.png" />
+   <img src="/images/chapter9/chapter9-9-9-5-hestness2017-391646.webp" />
    <p>Figure 9.5 Key concepts proposed by Hestness (2017)</p>
 </div>
 
@@ -133,7 +133,7 @@ Suppose we have data points $x_1, ..., x_n$ from a normal distribution $N(\mu, \
 For neural networks, scaling exponents are much smaller: machine translation is -0.13, speech is -0.3, language models are -0.095. These are much slower than the $1/n$ rate. Why?
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-10-35b02a.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-10-35b02a.webp" width="500"/>
     <p>Figure 9.10 Scaling exponents for three different tasks</p>
 </div>
 
@@ -220,7 +220,7 @@ $$ D' = U_D + U_D R_D^* (1 - e^{\frac{-R_D}{R_D^*}}) $$
 $D'$ (Effective data) represents the effective data volume — how much knowledge the model feels it has learned; $U_D$ (Unique tokens) is the amount of unique data (original dataset size); $R_D$ (Repetition) is the number of repetitions (Epochs). The first term $U_D$ is the base data volume. The second term contains the $(1 - e^{-x})$ form — a classic **saturation function**. As repetition count $R_D$ increases, this term gradually approaches a constant ceiling. This means no matter how many times you repeat, the effective data volume $D'$ has a天花板 and cannot grow infinitely.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-15-a1a048.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-15-a1a048.webp" width="500"/>
     <p>Figure 9.15 Data selection strategy at large scale</p>
 </div>
 
@@ -259,14 +259,14 @@ Transformer not only outperforms LSTM at the same parameter count, but its scali
 </div>
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-17-flops-vs-b4c7ac.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-17-flops-vs-b4c7ac.webp" width="500"/>
     <p>Figure 9.17 Compute vs. Performance (FLOPs vs Performance) for different models and architectures</p>
 </div>
 
 In [Scaling Laws vs Model Architectures: How does Inductive Bias Influence Scaling?](https://arxiv.org/pdf/2207.10551), researchers compared standard Transformers with various Transformer variants on negative log-perplexity.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-18-transformer-56670a.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-18-transformer-56670a.webp" width="500"/>
     <p>Figure 9.18 Relationship between compute and performance for Transformer and its variants</p>
 </div>
 
@@ -314,14 +314,14 @@ In the figure below, the middle plot's x-axis is the width-to-depth ratio, inclu
 Noise scale: the expected gradient noise when randomly sampling within a batch.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-22-bd4674.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-22-bd4674.webp" width="500"/>
     <p>Figure 9.22 Batch size and critical value</p>
 </div>
 
 When batch size is below the critical value, increasing batch size effectively reduces gradient noise — training speed improves approximately linearly (Perfect Scaling). When batch size exceeds the critical value, returns rapidly diminish (Ineffective Scaling).
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-23-ccf702.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-23-ccf702.webp" width="500"/>
     <p>Figure 9.23 Critical batch size and model performance</p>
 </div>
 
@@ -412,7 +412,7 @@ This means if your model is too small ($m$ very small), the middle term becomes 
 The figure below shows training on green small data and small models, then extrapolating to red large data and large models:
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-29-3ebe94.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-29-3ebe94.webp" width="500"/>
     <p>Figure 9.29 Joint scaling of parameters, compute, and data</p>
 </div>
 
@@ -464,7 +464,7 @@ All three methods pointed to the same conclusion: the optimal scaling exponent f
 <center class="half">
     <img src="/images/chapter9/chapter9-9-9-32-explanation1.png" width="400"/>
     <img src="/images/chapter9/chapter9-9-9-32-explanation2.png" width="400"/>
-    <img src="/images/chapter9/chapter9-9-9-32-method3-error.png" width="400"/>
+    <img src="/images/chapter9/chapter9-9-9-32-method3-error.webp" width="400"/>
     <p>Figure 9.32 Explanations for the large Kaplan-Chinchilla difference</p>
 </center>
 
@@ -536,7 +536,7 @@ Researchers first trained a small model (10M parameters) using muP scaling laws,
 The paper's appendix also provides detailed implementation comparisons between Standard Parameterization (SP) and muP:
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-36-spmp-c1342b.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-36-spmp-c1342b.webp" width="500"/>
     <p>Figure 9.36 Detailed implementation comparison of SP and muP</p>
 </div>
 
@@ -560,7 +560,7 @@ MiniCPM is a series of LLMs launched by ModelBest, a startup spun out of Tsinghu
 When they launched the MiniCPM model in 2024, it ranked among the top tier of open-source models, beating many 7B-scale models with a smaller 2B model.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-38-minicpmsota-ca0b2d.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-38-minicpmsota-ca0b2d.webp" width="500"/>
     <p>Figure 9.38 MiniCPM performance comparison with other SOTA models</p>
 </div>
 
@@ -598,7 +598,7 @@ They didn't do separate grid searches for each large model. Instead, by analyzin
 Shows training loss for three different-scale models (9M, 30M, 170M params) under different data volumes and batch size combinations.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-41-b20e75.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-41-b20e75.webp" width="500"/>
     <p>Figure 9.41 Training loss curves for three different-scale models using different batch sizes</p>
 </div>
 
@@ -701,7 +701,7 @@ Different colors represent different models. Their results indicate that the dim
 "Joint fit" means treating model size N and data volume D as two independent variables, performing a single global fit across all experimental data points simultaneously to obtain a unified scaling law formula.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-48-wsdfit-92e6a6.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-48-wsdfit-92e6a6.webp" width="500"/>
     <p>Figure 9.48 Fit results of scaling experiments using WSD on three tasks</p>
 </div>
 
@@ -718,7 +718,7 @@ This finding was derived from efficient experiments using the WSD scheduler. By 
 The figure contains 12 sub-plots, corresponding to different model sizes (from 0.031B to 2.0B) and different downstream tasks (Code, English (Wikihow)).
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-49-wsd-6688ee.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-49-wsd-6688ee.webp" width="500"/>
     <p>Figure 9.49 Scaling curves using WSD across different model scales and downstream tasks</p>
 </div>
 
@@ -729,14 +729,14 @@ This proves their method of conducting efficient experiments using the WSD sched
 As DeepSeek's foundational model opening work, [DeepSeek LLM: Scaling Open-Source Language Models with Longtermism](https://arxiv.org/abs/2401.02954), officially open-sourced DeepSeek-V1. Although V1's performance wasn't as dazzling as V3, at the time it achieved parity with LLaMA 2 at equivalent scale.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-50-deepseeksota-a05a2e.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-50-deepseeksota-a05a2e.webp" width="500"/>
     <p>Figure 9.50 DeepSeek performance comparison with other SOTA models</p>
 </div>
 
 In scaling strategy, DeepSeek represents another pragmatic technical approach — they didn't use muP, but chose to directly fit scaling laws to guide hyperparameter selection.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-51-5c73c3.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-51-5c73c3.webp" width="500"/>
     <p>Figure 9.51 Batch size and learning rate combinations under a given budget</p>
 </div>
 
@@ -754,7 +754,7 @@ This figure shows how DeepSeek LLM's optimal batch size and optimal learning rat
 We can see the batch size fitting curve shows a very good linear relationship, but the learning rate fitting curve doesn't appear perfectly linear — data points cluster. The paper describes this as "near-optimal hyperparameters exist in a broad region." The author personally considers this "broad region" as an acknowledgment and "concession" from ideal to reality — it accepts real-world non-perfection.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-53-6ed077.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-53-6ed077.webp" width="500"/>
     <p>Figure 9.53 Effect of different learning rate schedulers on training loss</p>
 </div>
 
@@ -814,7 +814,7 @@ This figure shows important findings about **Mixture of Experts (MoE)** model sc
 #### MiniMax-01 (2025)
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-59-minmax-scaling-laws.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-59-minmax-scaling-laws.webp" width="500"/>
     <p>Figure 9.59 MiniMax Scaling Laws</p>
 </div>
 

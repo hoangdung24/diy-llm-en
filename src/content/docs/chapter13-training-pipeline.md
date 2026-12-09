@@ -247,7 +247,7 @@ The paper's practical conclusions can be summarized as follows: **labels do not 
 LLM hallucination refers to content that looks plausible but is wrong or entirely nonexistent, presented confidently as fact.
 
 <div align="center">
-  <img src="/images/chapter13/chapter13-13-13-1-d0cf28.png" alt="13-1-monopsony-example" width="800">
+  <img src="/images/chapter13/chapter13-13-13-1-d0cf28.webp" alt="13-1-monopsony-example" width="800">
   <p><em>Figure 1. A monopsony example.</em></p>
 </div>
 
@@ -826,7 +826,7 @@ In **length-normalized DPO**, dividing the log-probability by the answer length 
 Reinforcement-learning **findings often depend heavily on the specific setting**. Depending on the runtime environment, base model, and post-training preference data, conclusions can differ drastically. For example, Xu et al.'s "[Is DPO Superior to PPO for LLM Alignment?](https://arxiv.org/abs/2404.10719)" found, in a controlled setting, that PPO was superior because of its on-policy nature. In contrast, AI2's Tulu 3, in a controlled comparison with the same prompts and the same reward model, found that PPO's average score was close to DPO's (PPO slightly lower), but PPO training took about 28 hours on two nodes while DPO took about 4 hours on one node. They therefore chose length-normalized DPO for preference tuning and used PPO mainly for RLVR (reinforcement learning with verifiable rewards). The two studies differ in setup and conclusions; this is not a matter of right or wrong. What matters is that we should not over-generalize from a single paper. The same caution applies to PPO and GRPO, discussed later: **never treat any single experimental result as dogma**.
 
 <div align="center">
-  <img src="/images/chapter13/chapter13-13-13-4-c71c6c.png" alt="13-4-over-optimization" width="800">
+  <img src="/images/chapter13/chapter13-13-13-4-c71c6c.webp" alt="13-4-over-optimization" width="800">
   <p><em>Figure 4. Over-optimization.</em></p>
 </div>
 

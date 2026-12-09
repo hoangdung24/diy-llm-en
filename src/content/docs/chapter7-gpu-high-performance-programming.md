@@ -467,17 +467,17 @@ However, in the self CUDA column, only 31% of time stays in the xmma module, whi
 
 Now we can启用 a truly professional-grade profiling tool — NVIDIA **Nsight Systems**. This is NVIDIA's **detailed GPU behavior and performance analysis solution, allowing us to precisely observe what actually happens during MLP execution**.
 
-<img src="/images/chapter7/chapter7-7-7-10-nsightsystems.png" width="800" alt="7-10-Nsight Systems">
+<img src="/images/chapter7/chapter7-7-7-10-nsightsystems.webp" width="800" alt="7-10-Nsight Systems">
 
 Essentially, when we observe profiling results, we see several different components. In the top-left panel, we can see the CUDA hardware section (CUDA HW), and below that, the Threads section. The upper CUDA region displays work being executed by the GPU. In the Threads section, we see tasks being processed by the CPU.
 
-<img src="/images/chapter7/chapter7-7-7-11-nsightsystems-1fabd3.png" width="800" alt="7-11-Nsight Systems code">
+<img src="/images/chapter7/chapter7-7-7-11-nsightsystems-1fabd3.webp" width="800" alt="7-11-Nsight Systems code">
 
 We can annotate code using NVTX tools, as shown in the figure above. This way, when the profiler runs, it can recognize that this code segment belongs to a code block named `define_model` (`with nvtx.range("define_model"): model = MLP(dim, num_layers).to(get_device())`).
 
 Before invoking the profiler, we should have already added all these annotations in the code.
 
-<img src="/images/chapter7/chapter7-7-7-12-nsightsystems2.png" width="800" alt="7-12-Nsight Systems 2">
+<img src="/images/chapter7/chapter7-7-7-12-nsightsystems2.webp" width="800" alt="7-12-Nsight Systems 2">
 
 Operations like loading library files are very time-consuming — just initializing everything took 7.5 seconds. Then on the GPU side, the program only truly starts building the model after about 7.5 seconds of runtime.
 

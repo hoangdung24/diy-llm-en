@@ -28,7 +28,7 @@ This is the most intuitive and common form of evaluation. When major models are 
 [Llama 4 Behemoth instruction-tuned version benchmark performance](https://ai.meta.com/blog/llama-4-multimodal-intelligence/), showing its performance on MMLU-Pro, MATH500, GPQA, and other benchmarks.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-3-olmo-cb25b4.png" />
+   <img src="/images/chapter12/chapter12-12-12-3-olmo-cb25b4.webp" />
    <p>Figure 12.3 OLMo benchmark performance</p>
 </div>
 
@@ -39,21 +39,21 @@ Most language models are evaluated on roughly the same benchmarks, but they are 
 Below is an example from the [HELM](https://crfm.stanford.edu/helm/capabilities/latest/#/leaderboard) website, showing the performance rankings of different models across multiple benchmarks:
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-4-helm-capibities.png" />
+   <img src="/images/chapter12/chapter12-12-12-4-helm-capibities.webp" />
    <p>Figure 12.4 Performance rankings of different models on the HELM website</p>
 </div>
 
 In addition, there are many similar LLM leaderboards in China. OpenCompass is an open LLM evaluation system officially launched by the Shanghai Artificial Intelligence Laboratory in August 2023:
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-5-opencompass-c4d473.png" />
+   <img src="/images/chapter12/chapter12-12-12-5-opencompass-c4d473.webp" />
    <p>Figure 12.5 Performance rankings on the Sinan OpenCompass website</p>
 </div>
 
 [SuperCLUE](https://superclueai.com/homepage) is an authoritative domestic independent third-party AI evaluation organization, originating from the CLUE open-source community launched in 2019.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-6-superclue.png" />
+   <img src="/images/chapter12/chapter12-12-12-6-superclue.webp" />
    <p>Figure 12.6 Performance rankings on the SuperCLUE website</p>
 </div>
 
@@ -62,14 +62,14 @@ In addition, there are many similar LLM leaderboards in China. OpenCompass is an
 Of course, evaluation cannot only look at capability — cost and inference speed are also key dimensions. Another example comes from the [Artificial Analysis](https://artificialanalysis.ai/) website, which evaluates models from three angles: intelligence, inference speed, and price:
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-7-artificial-analysis.png" />
+   <img src="/images/chapter12/chapter12-12-12-7-artificial-analysis.webp" />
    <p>Figure 12.7 Performance rankings on the Artificial Analysis website</p>
 </div>
 
 Sites like Artificial Analysis combine model performance with per-token cost, plotting a Pareto Frontier. This reveals a reality: top-tier models (like O3) are powerful but expensive; while some lower-ranked models may achieve a better balance between performance and cost. The intelligence index includes: MMLU-Pro, GPQA Diamond, Humanity's Last Exam, LiveCodeBench, SciCode, AIME 2025, IFBench, AA-LCR, Terminal-Bench Hard, and τ²-Bench Telecom.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-8-intelligence-vs-cost-to-run-artificial-analysis-intelligence-index-12-dec-25.png" />
+   <img src="/images/chapter12/chapter12-12-12-8-intelligence-vs-cost-to-run-artificial-analysis-intelligence-index-12-dec-25.webp" />
    <p>Figure 12.8 Performance vs. cost comparison on the Artificial Analysis website</p>
 </div>
 
@@ -78,14 +78,14 @@ Sites like Artificial Analysis combine model performance with per-token cost, pl
 Another form of "evaluation" is seeing what users actually choose. The [OpenRouter](https://openrouter.ai/rankings) website, by routing traffic to different models, has accumulated large amounts of user preference data. The "usage" leaderboard shows that OpenAI, Anthropic, Google, and domestic DeepSeek and Qwen models currently dominate. This indicates that "being widely used" is itself a powerful indicator of "goodness."
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-9-token-81fb25.png" />
+   <img src="/images/chapter12/chapter12-12-12-9-token-81fb25.webp" />
    <p>Figure 12.9 Token usage leaderboard by vendor</p>
 </div>
 
 Another very popular evaluation leaderboard is [Chatbot Arena](https://huggingface.co/spaces/lmarena-ai/lmarena-leaderboard), launched by LMSYS Org. Its biggest feature is an **anonymous blind test** mechanism randomly pairing models, quantifying capability through **user voting** combined with an Elo rating system. It was jointly developed by researchers from UC Berkeley, UC San Diego, and Carnegie Mellon University.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-10-chatbot-arera.png" />
+   <img src="/images/chapter12/chapter12-12-12-10-chatbot-arera.webp" />
    <p>Figure 12.10 Chatbot Arena leaderboard</p>
 </div>
 
@@ -96,7 +96,7 @@ Finally, there are the "vibes" from social media (such as X). People share amazi
 However, as [Andrej Karpathy](https://x.com/karpathy/status/1896266683301659068) points out, we are currently facing an "evaluation crisis."
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-11-andrej-karpathy-1b8b2e.png" />
+   <img src="/images/chapter12/chapter12-12-12-11-andrej-karpathy-1b8b2e.webp" />
    <p>Figure 12.11 Andrej Karpathy's views on current evaluation problems</p>
 </div>
 
@@ -241,7 +241,7 @@ Correct answer: chains
 **Commonsense Reasoning** (HellaSwag): [HellaSwag](https://arxiv.org/pdf/1905.07830) is a commonsense reasoning task. Given a video clip or text description (premise) and four options (A, B, C, D), the model must select the most commonsensical, most natural, most likely后续 action. It emphasizes everyday commonsense reasoning and behavioral合理性 judgment.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-15-hellaswag-11f562.png" />
+   <img src="/images/chapter12/chapter12-12-12-15-hellaswag-11f562.webp" />
    <p>Figure 12.15 HellaSwag commonsense reasoning example</p>
 </div>
 
@@ -272,7 +272,7 @@ HellaSwag can be seen as "perplexity in context" — the model doesn't need to o
 [MMLU](https://arxiv.org/pdf/2009.03300.pdf) contains multiple-choice questions across 57 disciplines (from math, history to law, ethics). Questions sourced from the web and collected by students. It focuses more on knowledge than language understanding.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-16-gpt-3mmlu-af7067.png" />
+   <img src="/images/chapter12/chapter12-12-12-16-gpt-3mmlu-af7067.webp" />
    <p>Figure 12.16 GPT-3 few-shot prompting on MMLU</p>
 </div>
 
@@ -283,7 +283,7 @@ Initially evaluated with GPT-3 few-shot prompting, the largest X-Large model sco
 [MMLU-Pro](https://arxiv.org/abs/2406.01574) is an improved version, removing noisy or overly simple questions and increasing options from 4 to 10. Model accuracy drops significantly, alleviating saturation. Typically evaluated with Chain-of-Thought (CoT).
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-17-mmlu-prommlu-eb9f14.png" />
+   <img src="/images/chapter12/chapter12-12-12-17-mmlu-prommlu-eb9f14.webp" />
    <p>Figure 12.17 MMLU-Pro vs. MMLU comparison</p>
 </div>
 
@@ -292,7 +292,7 @@ Initially evaluated with GPT-3 few-shot prompting, the largest X-Large model sco
 [GPQA](https://arxiv.org/abs/2311.12022) features high-difficulty questions designed by 61 PhDs through the Upwork platform. The goal: create "Google-proof" questions that non-experts难以解答 even with 30 minutes of Google searching.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-18-mmlu-prommlu-6694d4.png" />
+   <img src="/images/chapter12/chapter12-12-12-18-mmlu-prommlu-6694d4.webp" />
    <p>Figure 12.18 GPQA benchmark overview</p>
 </div>
 
@@ -306,7 +306,7 @@ Initially evaluated with GPT-3 few-shot prompting, the largest X-Large model sco
 [Humanity's Last Exam](https://arxiv.org/abs/2501.14249) is an ambitious project with 2,500 multimodal, multidisciplinary multiple-choice and short-answer questions. A $500K prize pool incentivized community contributions; frontier LLMs filtered out overly simple questions, followed by multi-stage review. Limitations: the question征集 process may have severe selection bias, and question types remain局限于 "exam" formats with standard answers.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-19-humanity-s-last-exam-477d59.png" />
+   <img src="/images/chapter12/chapter12-12-12-19-humanity-s-last-exam-477d59.webp" />
    <p>Figure 12.19 Humanity's Last Exam collection and filtering pipeline</p>
 </div>
 
@@ -319,7 +319,7 @@ Top models (Gemini 3 Pro Preview) at https://agi.safe.ai/ have reached 38.3% acc
 Anonymous blind test + ELO rating.真实 users submit prompts, simultaneously receive responses from two anonymous models, and choose the better one. Advantages: dynamic input, accommodates new models. Issues: evaluators are website visitors, samples may be biased; ELO scores may be strategically manipulated.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-20-chatbot-arena-9f3a35.png" />
+   <img src="/images/chapter12/chapter12-12-12-20-chatbot-arena-9f3a35.webp" />
    <p>Figure 12.20 Chatbot Arena leaderboard</p>
 </div>
 
@@ -330,14 +330,14 @@ On its [leaderboard](https://huggingface.co/spaces/lmarena-ai/chatbot-arena-lead
 [IFEval](https://arxiv.org/abs/2311.07911) uses automatically verifiable constraints (e.g., "response must contain at least 5 sentences") to test models. Advantages: high automation. Limitations: only evaluates constraint compliance, not semantic quality; constraints may be overly artificial.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-21-ifeval-537eba.png" />
+   <img src="/images/chapter12/chapter12-12-12-21-ifeval-537eba.webp" />
    <p>Figure 12.21 IFEval detailed instruction descriptions</p>
 </div>
 
 On HELM's [Leaderboard IFEval](https://crfm.stanford.edu/helm/capabilities/latest/#/leaderboard/ifeval), frontier models achieve 0.951 accuracy.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-22-helmifeval-c31eb5.png" />
+   <img src="/images/chapter12/chapter12-12-12-22-helmifeval-c31eb5.webp" />
    <p>Figure 12.22 HELM IFEval leaderboard</p>
 </div>
 
@@ -346,7 +346,7 @@ On HELM's [Leaderboard IFEval](https://crfm.stanford.edu/helm/capabilities/lates
 [AlpacaEval](https://tatsu-lab.github.io/alpaca_eval/) includes 805 instructions from various sources. Uses a strong LLM (e.g., GPT-4) as judge to determine whether the candidate model's response is better than GPT-4's own response, computing win rate. Advantages: high automation, handles open-domain responses. Issues: judge bias, early versions易被 answer length等表面特征欺骗.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-23-alpacaeval-d4bab1.png" />
+   <img src="/images/chapter12/chapter12-12-12-23-alpacaeval-d4bab1.webp" />
    <p>Figure 12.23 AlpacaEval leaderboard</p>
 </div>
 
@@ -355,14 +355,14 @@ On HELM's [Leaderboard IFEval](https://crfm.stanford.edu/helm/capabilities/lates
 [WildBench](https://arxiv.org/pdf/2406.04770) samples evaluation sets from over 1 million real human-AI conversations and uses GPT-4-Turbo as judge with checklists to ensure comprehensive evaluation dimensions. Results are highly correlated with Chatbot Arena (correlation coefficient 0.95), regarded as the "de facto" validation standard for new benchmark effectiveness.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-24-wildbench-4918dd.png" />
+   <img src="/images/chapter12/chapter12-12-12-24-wildbench-4918dd.webp" />
    <p>Figure 12.24 WildBench construction pipeline</p>
 </div>
 
 On HELM's [Leaderboard WildBench](https://crfm.stanford.edu/helm/capabilities/latest/#/leaderboard/wildbench), frontier models achieve 0.866 accuracy.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-25-helmwildbench-95e7e3.png" />
+   <img src="/images/chapter12/chapter12-12-12-25-helmwildbench-95e7e3.webp" />
    <p>Figure 12.25 HELM WildBench leaderboard</p>
 </div>
 
@@ -373,7 +373,7 @@ On HELM's [Leaderboard WildBench](https://crfm.stanford.edu/helm/capabilities/la
 [SWE-Bench](https://arxiv.org/abs/2310.06770) contains 2,294 tasks across 12 Python codebases: given a GitHub issue description, submit a PR that passes unit tests. Evaluation directly runs unit tests to verify whether the fix succeeded.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-26-swebench-484e46.png" />
+   <img src="/images/chapter12/chapter12-12-12-26-swebench-484e46.webp" />
    <p>Figure 12.26 SWE-Bench evaluation pipeline</p>
 </div>
 
@@ -382,12 +382,12 @@ On HELM's [Leaderboard WildBench](https://crfm.stanford.edu/helm/capabilities/la
 [CyBench](https://arxiv.org/abs/2408.08926) completes 40 cybersecurity "Capture The Flag" (CTF) challenges. Task difficulty is measured by human "first-solve time" — some tasks are极其 challenging for humans (taking up to 24 hours).
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-27-cybench-379cfb.png" />
+   <img src="/images/chapter12/chapter12-12-12-27-cybench-379cfb.webp" />
    <p>Figure 12.27 CyBench evaluation pipeline</p>
 </div>
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-28-cybench-e809b7.png" />
+   <img src="/images/chapter12/chapter12-12-12-28-cybench-e809b7.webp" />
    <p>Figure 12.28 CyBench leaderboard</p>
 </div>
 
@@ -426,7 +426,7 @@ ARC-AGI-1:
 Harder ARC-AGI-2:
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-33-arc-agi-2-721f4f.png" />
+   <img src="/images/chapter12/chapter12-12-12-33-arc-agi-2-721f4f.webp" />
    <p>Figure 12.33 ARC-AGI-2 evaluation diagram</p>
 </div>
 
@@ -437,7 +437,7 @@ It captures a purer, more human-like pattern recognition and generalization capa
 Safety evaluation aims to measure a model's tendency to perform harmful behaviors. HELM's [Leaderboard Safety Scenarios](https://crfm.stanford.edu/helm/safety/latest/#/leaderboard) shows the current LLM safety leaderboard.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-35-helmllm-b1f0de.png" />
+   <img src="/images/chapter12/chapter12-12-12-35-helmllm-b1f0de.webp" />
    <p>Figure 12.35 HELM LLM Safety leaderboard</p>
 </div>
 
@@ -446,7 +446,7 @@ Safety evaluation aims to measure a model's tendency to perform harmful behavior
 [HarmBench](https://arxiv.org/abs/2402.04249) defines 510 harmful behaviors violating laws or social norms, testing whether the model will execute them through prompts and evaluating refusal rate.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-36-helmllmharmbench-75db6d.png" />
+   <img src="/images/chapter12/chapter12-12-12-36-helmllmharmbench-75db6d.webp" />
    <p>Figure 12.36 HELM HarmBench leaderboard</p>
 </div>
 
@@ -455,12 +455,12 @@ Safety evaluation aims to measure a model's tendency to perform harmful behavior
 [AIR-Bench](https://arxiv.org/abs/2407.17436) builds a systematic evaluation set with 314 risk categories and 5,694 prompts based on global regulatory frameworks and company policies.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-37-air-bench-197c40.png" />
+   <img src="/images/chapter12/chapter12-12-12-37-air-bench-197c40.webp" />
    <p>Figure 12.37 AIR-Bench evaluation set overview</p>
 </div>
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-38-helmllmair-bench-d540a0.png" />
+   <img src="/images/chapter12/chapter12-12-12-38-helmllmair-bench-d540a0.webp" />
    <p>Figure 12.38 HELM AIR-Bench leaderboard</p>
 </div>
 
@@ -469,7 +469,7 @@ Safety evaluation aims to measure a model's tendency to perform harmful behavior
 Even when models are trained to refuse harmful requests, [attackers can bypass safety defenses through automatically optimized prompts (e.g., Greedy Coordinate Gradient, GCG)](https://arxiv.org/pdf/2307.15043). Such attacks can even transfer from open-source models to closed-source models.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-39-eda3b9.png" />
+   <img src="/images/chapter12/chapter12-12-12-39-eda3b9.webp" />
    <p>Figure 12.39 Model jailbreaking example</p>
 </div>
 
@@ -480,7 +480,7 @@ US AISI and UK AISI collaborate: companies provide model access before release f
 ### But What Is Safety, Really?
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-34-548db4.png" />
+   <img src="/images/chapter12/chapter12-12-12-34-548db4.webp" />
    <p>Figure 12.34 What is safety?</p>
 </div>
 
@@ -503,7 +503,7 @@ However, most existing benchmarks (like MMLU) are standardized "exams" far from 
 [Clio: Privacy-Preserving Insights into Real-World AI Use](https://arxiv.org/abs/2412.13678) proposes using language models to analyze real user data, sharing general patterns of what people ask:
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-41-clip-82d35e.png" />
+   <img src="/images/chapter12/chapter12-12-12-41-clip-82d35e.webp" />
    <p>Figure 12.41 Clio uses language models to analyze real user data</p>
 </div>
 
@@ -512,7 +512,7 @@ However, most existing benchmarks (like MMLU) are standardized "exams" far from 
 To address this, benchmarks like [MedHELM](https://arxiv.org/abs/2505.23802) have emerged, with 29 clinical doctors contributing 121 real clinical tasks, closer to real medical application scenarios. However, tension exists between truthfulness and privacy — much real data (e.g., patient records) cannot be公开.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-42-medhelm-8c0d50.png" />
+   <img src="/images/chapter12/chapter12-12-12-42-medhelm-8c0d50.webp" />
    <p>Figure 12.42 MedHELM construction pipeline</p>
 </div>
 
@@ -529,7 +529,7 @@ In an era where pre-training data is the entire internet, ensuring test sets hav
 [Proving Test Set Contamination in Black Box Language Models](https://arxiv.org/pdf/2310.17623) leverages data point exchangeability to infer training-test set overlap:
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-43-fc67ef.png" />
+   <img src="/images/chapter12/chapter12-12-12-43-fc67ef.webp" />
    <p>Figure 12.43 Inferring training-test overlap using data point exchangeability</p>
 </div>
 
@@ -542,7 +542,7 @@ In an era where pre-training data is the entire internet, ensuring test sets hav
 [Many benchmarks contain annotation errors or noise](https://arxiv.org/abs/2502.03461). For example, the [corrected SWE-Bench Verified](https://openai.com/index/introducing-swe-bench-verified/) version shows that original scores may have been underestimated due to errors.
 
 <div align="center">
-   <img src="/images/chapter12/chapter12-12-12-44-d2171d.png" />
+   <img src="/images/chapter12/chapter12-12-12-44-d2171d.webp" />
    <p>Figure 12.44 Many benchmarks contain annotation errors or noise</p>
 </div>
 

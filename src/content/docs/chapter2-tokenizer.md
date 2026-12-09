@@ -26,7 +26,7 @@ The model works like an "automated express sorting pipeline," where the tokenize
 > In one sentence — **the LLM is responsible for "understanding and generating," while the tokenizer is responsible for "turning language into structures the model can understand and reuse."**
 
 <div align="center">
-   <img width="1000" height="600" alt="1" src="/images/chapter2/chapter2-att-bc838c76-7eff-4479-a760-ef404fc48e89.png" />
+   <img width="1000" height="600" alt="1" src="/images/chapter2/chapter2-att-bc838c76-7eff-4479-a760-ef404fc48e89.webp" />
    <p>Figure 2.1 Tokenizer and LLM</p>
 </div>
 
@@ -161,7 +161,7 @@ Methods (1) and (2) have limitations in scenarios where text lacks explicit deli
 *📖Tip: OOV (Out-of-Vocabulary) occurs when an LLM processes new, real-world text and encounters a token not present in its vocabulary — that token is treated as OOV.*
 
 <div align="center">
-<img width="1200" height="612" alt="attention impact" src="/images/chapter2/chapter2-att-97e514fd-5def-405d-95c2-9a9208d6f067.png" />
+<img width="1200" height="612" alt="attention impact" src="/images/chapter2/chapter2-att-97e514fd-5def-405d-95c2-9a9208d6f067.webp" />
    <p>Figure 2.3 Impact of token sequence length on attention mechanism</p>
 </div>
 
@@ -253,7 +253,7 @@ Throughout this iterative process, special control tokens (such as `<PAD>`, `<UN
 **Step 1** — Export core artifacts. Regardless of which tokenization algorithm is used, at least two key files must be exported after training:
 
 <div align="center">
-   <img width="1000" height="500" alt="vocab and merges files" src="/images/chapter2/chapter2-att-1ea639e8-81f9-49a5-b5d7-3df32fe129a2.png" />
+   <img width="1000" height="500" alt="vocab and merges files" src="/images/chapter2/chapter2-att-1ea639e8-81f9-49a5-b5d7-3df32fe129a2.webp" />
    <p>Figure 2.4 Example of vocab and merges files</p>
 </div>
 

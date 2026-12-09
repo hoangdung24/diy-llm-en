@@ -50,7 +50,7 @@ Through analysis of these five perspectives, we can understand from different an
 &emsp;&emsp;This phenomenon was first systematically observed in the [research by Yue et al. (2025)](https://arxiv.org/pdf/2504.13837). That work compared base models such as Qwen and LLaMA and their versions fine-tuned with reinforcement learning (RLVR). The results revealed an interesting pattern: **when the sampling count $k$ is small**, the RL-tuned models' *Pass@k* is noticeably higher than that of the base models; but **as $k$ keeps increasing**, the base models' *Pass@k* gradually catches up with the RL models, and even surpasses them on some tasks.
 
 <div align="center">
-  <img width="947" height="813" alt="6" src="/images/chapter16/chapter16-att-f9d6d199-c785-4e50-96f7-cd945f53d29c.png" >
+  <img width="947" height="813" alt="6" src="/images/chapter16/chapter16-att-f9d6d199-c785-4e50-96f7-cd945f53d29c.webp" >
   <p>
   Figure 3: Pass@k curves of the base model and its RLVR-trained variants on multiple math benchmark datasets
   </p>
@@ -177,7 +177,7 @@ The author personally believes that the shortcoming of this method is that—alt
 &emsp;&emsp;In essence, a large language model is a probabilistic model. In the pre-training stage, by learning from massive text data, the model estimates the statistical regularities between tokens, thereby being able to predict the next most likely token given a context.
 
 <div align="center">
-<img width="1200" height="500" alt="f6ffb7cdede20ccef60916b42b52209f" src="/images/chapter16/chapter16-att-6ebc754f-a818-479b-8f25-4d50f336b69e.png" />
+<img width="1200" height="500" alt="f6ffb7cdede20ccef60916b42b52209f" src="/images/chapter16/chapter16-att-6ebc754f-a818-479b-8f25-4d50f336b69e.webp" />
    <p>Figure 7: Compression rates (compressed size / original size) on datasets all of size 1GB, the smaller the better. For neural network models, the original compression rate doesn't consider parameter size, while the adjusted compression rate accounts for parameter size in the compressed size</p>
 </div>
 
@@ -260,7 +260,7 @@ Combined with research on the Attention mechanism, the working mechanism of the 
 &emsp;&emsp;In a 2025 study on post-training, the researchers performed reinforcement learning (RL)-based post-training (using LoRA for parameter-efficient updates) on models of different scales, and found that when a larger or more capable LLM is used as the base model, post-training often works better. The explanation given is: **RL relies on the base model providing a sufficiently good policy initialization (prior ability)**—if the base model itself is not capable enough, RL will find it hard to explore more reasonable reasoning trajectories on top of it, and the post-training benefit is therefore limited.
 
 <div align="center">
-<img width="1137" height="555" alt="6c5f4cf269b2faa4a7ea5c8f2cc90156" src="/images/chapter16/chapter16-att-9a28718f-0a57-4125-bb6a-25f47f1f0536.png" />
+<img width="1137" height="555" alt="6c5f4cf269b2faa4a7ea5c8f2cc90156" src="/images/chapter16/chapter16-att-9a28718f-0a57-4125-bb6a-25f47f1f0536.webp" />
    <p>Figure 12</p>
 </div>
 
@@ -380,7 +380,7 @@ If the task requires structured results, you can explicitly specify the output f
 # External Tool Search Augmentation
 
 <div align="center">
-<img width="605" height="620" alt="12" src="/images/chapter16/chapter16-att-75f926e5-58be-4a0f-ac38-c5ab80f88eec.png" />
+<img width="605" height="620" alt="12" src="/images/chapter16/chapter16-att-75f926e5-58be-4a0f-ac38-c5ab80f88eec.webp" />
    <p>Figure 15: External search tools + LLM</p>
 </div>
 
