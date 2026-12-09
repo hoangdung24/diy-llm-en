@@ -1,0 +1,91 @@
+---
+title: "Diy-LLM: How Large Language Models Are Forged"
+description: "An English edition of the Diy-LLM tutorial. Learn the full pipeline for building a large language model, from tokenizers and data to training, systems, inference, alignment, and evaluation."
+---
+
+![Diy-LLM: from tokenizers, data, and training to systems optimization, inference, alignment, evaluation, and multimodal models](/images/diy-llm.webp)
+
+Diy-LLM is a tutorial about how to build a large language model. It follows the
+[Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) course and
+reworks the material into a full, hands-on learning path. [Datawhale](https://github.com/datawhalechina/diy-llm)
+wrote the original in Chinese. This site is the English edition.
+Training a large model is often called alchemy. The data is the raw material, the compute is
+the furnace, and the hyperparameters come down to feel. This course separates each ingredient
+and each step. It turns the folklore back into principles that you can reproduce in code.
+
+## What you will build
+
+By the end of the course you can do four things.
+
+1. Write a language model from scratch. You build a BPE tokenizer, then implement RoPE,
+   RMSNorm, SwiGLU, AdamW, and a training loop. You can also replace the FFN with a top-K
+   routed MoE and explain the trade-offs in DeepSeekMoE.
+2. Train a model that runs fast and costs less. You estimate FLOPs and memory, write
+   FlashAttention-2 in Triton, and set up data and model parallelism. On the inference side you
+   add KV cache, speculative decoding, quantization, and continuous batching.
+3. Run a full data, training, and alignment pipeline. You filter, deduplicate, and de-identify
+   Common Crawl data, then run SFT and DPO or RLHF. You also train math reasoning with
+   verifiable rewards (GRPO and RLVR).
+4. Evaluate a model and choose its size. You use lm-evaluation-harness, evalscope, and C-EVAL,
+   fit scaling laws to predict model size, and read the multimodal path from CLIP and SigLIP to
+   LLaVA and Qwen-VL.
+
+## Chapters
+
+- [Foreword](/foreword): the background, the learning path, and the prerequisites.
+- [Chapter 1: Tooling](/chapter1-tooling): track experiments with Weights & Biases.
+- [Chapter 2: Tokenizer](/chapter2-tokenizer): BPE, Unicode normalization, and a hand-written
+  tokenizer trainer.
+- [Chapter 3: PyTorch and Resource Accounting](/chapter3-pytorch-and-resource-accounting): mixed
+  precision, gradient accumulation, and FLOPs and memory estimates.
+- [Chapter 4: Architecture and Training Details](/chapter4-architecture-and-training-details):
+  RoPE, RMSNorm, SwiGLU, AdamW, normalization order, and learning-rate schedules.
+- [Chapter 5: Attention Improvements and Mixture of Experts](/chapter5-mixture-of-experts):
+  top-K routing, load balancing, expert parallelism, and DeepSeekMoE.
+- [Chapter 6: GPU and Related Optimization](/chapter6-gpu-and-optimization): memory bandwidth,
+  arithmetic intensity, Flash Attention, kernel fusion, and BF16 and TF32.
+- [Chapter 7: GPU High Performance Programming](/chapter7-gpu-high-performance-programming):
+  the CUDA model, tensor cores, shared memory, and an introduction to Triton.
+- [Chapter 8: Distributed Training](/chapter8-distributed-training): data, model, and pipeline
+  parallelism, ZeRO, FSDP, and collective communication.
+- [Chapter 9: Scaling Laws](/chapter9-scaling-laws): the Chinchilla law, compute-optimal
+  setups, and scaling experiment design.
+- [Chapter 10: Inference](/chapter10-inference): KV cache, speculative decoding, quantization,
+  PagedAttention, and continuous batching.
+- [Chapter 11: Data Engineering](/chapter11-data-engineering): quality filters, MinHash
+  deduplication, PII removal, data mixing, and curriculum.
+- [Chapter 12: Evaluation and Benchmarks](/chapter12-evaluation-and-benchmarks): MMLU,
+  HumanEval, HELM, C-EVAL, AlpacaEval, and arena rankings.
+- [Chapter 13: Basic Training Pipeline for LLMs](/chapter13-training-pipeline): pretraining,
+  SFT, DPO, and RLHF PPO, plus the alignment tax.
+- [Chapter 14: Reinforcement Learning with Verifiable Rewards](/chapter14-rlvr): GRPO, rule-based
+  verifiers, outcome and process rewards, and the R1 recipe.
+- [Chapter 15: Multimodal Models](/chapter15-multimodal-models): from CLIP to the Omni model,
+  including CLIP, SigLIP, LLaVA, Qwen-VL, and Chameleon.
+- [Chapter 16: What is LLM Reasoning?](/chapter16-what-is-llm-reasoning) and
+  [Where LLMs Are Headed (LeCun)](/chapter16-llm-future-lecun): extended content on reasoning
+  and world models.
+
+## Assignments
+
+The course pairs the chapters with six progressive assignments in the upstream
+[`coursework/`](https://github.com/datawhalechina/diy-llm/tree/main/coursework) directory.
+
+1. Basics: implement a tokenizer, a model architecture, and an optimizer, then train a small
+   language model.
+2. Systems: profile and benchmark code, write FlashAttention-2 in Triton, and build a
+   distributed training setup.
+3. Scaling: study each Transformer component and fit a scaling law.
+4. Data: turn raw Common Crawl data into a pretraining dataset with filtering and deduplication.
+5. Alignment: train a model to solve math problems with SFT and reinforcement learning.
+6. Evaluation: run multi-dimension benchmarks with lm-evaluation-harness and evalscope.
+
+## Source and license
+
+The original Chinese edition lives at [datawhalechina/diy-llm](https://github.com/datawhalechina/diy-llm).
+The course began from Stanford CS336 and is a community learning project with no official tie to
+Stanford.
+
+This work uses the [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) license.
+AI assistance produced the English translation. Code blocks and reference citations stay as they
+appear in the original.
