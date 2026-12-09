@@ -4,6 +4,14 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: upgrade-insecure-requests
 
+# HTML pages are static. Let the CDN hold them for a week (s-maxage) while the
+# browser still revalidates every visit (max-age=0), so a new deploy shows up
+# as soon as it lands. Longest-path match wins in the _headers format.
+/
+  Cache-Control: public, max-age=0, s-maxage=604800, must-revalidate
+/*/
+  Cache-Control: public, max-age=0, s-maxage=604800, must-revalidate
+
 # Pages and assets are content-hashed; long cache is safe.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
