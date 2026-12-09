@@ -37,21 +37,21 @@ Plugging in: $6 \times (70 \times 10^9) \times (15 \times 10^{12}) \approx 6.3 \
 The [NVIDIA H100 whitepaper](https://www.nvidia.com/en-sg/data-center/h100/) gives an FP16/BF16 peak throughput of about **1979 TFLOPS** (trillion floating-point operations per second).
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-1-h100-fb13c9.webp" />
+   <img src="/images/chapter3/chapter3-3-3-1-h100-fb13c9.webp"  alt="H100 Specifications" />
    <p>Figure 3.1 H100 Specifications</p>
 </div>
 
 However, this value is the theoretical maximum computational throughput of one NVIDIA H100 GPU. The value applies to FP16 or BF16 data types with **structured sparsity** enabled. For our ordinary dense model training, the theoretical peak is about half of that. This applies to the standard LLaMA-1 through LLaMA-3 series, Qwen3-0.6B/1.7B/4B/8B/14B/32B, and similar. The value is around 990 TFLOPS.
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-2-h100-72d59f.webp" />
+   <img src="/images/chapter3/chapter3-3-3-2-h100-72d59f.webp"  alt="H100 Performance Details" />
    <p>Figure 3.2 H100 Performance Details</p>
 </div>
 
 > Structured sparsity is a model compression method. It usually prunes dense models at 50% sparsity in n:m format. In that format, out of m consecutive weights, n must be pruned. The types include 2:4, 4:8, and 8:16. There is also a more flexible unstructured pruning method that can prune by percentage. However, it usually performs worse than structured pruning.
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-98aea7.webp" />
+   <img src="/images/chapter3/chapter3-3-98aea7.webp"  alt="Introduction to Pruning Methods" />
    <p>Figure 3.3 Introduction to Pruning Methods</p>
 </div>
 
@@ -197,7 +197,7 @@ assert y.size() == torch.Size([16, 2])
 ```
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-e6bddb.png" />
+   <img src="/images/chapter3/chapter3-3-e6bddb.png"  alt="Matrix Multiplication" />
    <p>Figure 3.4 Matrix Multiplication</p>
 </div>
 
@@ -287,7 +287,7 @@ In LLM training, the choice of data type trades off memory usage, computational 
 **1. Float32 (FP32 / Single Precision)**
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-5-fp32.png" />
+   <img src="/images/chapter3/chapter3-3-3-5-fp32.png"  alt="FP32" />
    <p>Figure 3.5 FP32</p>
 </div>
 
@@ -300,7 +300,7 @@ In LLM training, the choice of data type trades off memory usage, computational 
 **2. Float16 (FP16 / Half Precision)**
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-6-fp16.png" />
+   <img src="/images/chapter3/chapter3-3-3-6-fp16.png"  alt="FP16" />
    <p>Figure 3.6 FP16</p>
 </div>
 
@@ -312,7 +312,7 @@ In LLM training, the choice of data type trades off memory usage, computational 
 **3. BFloat16 (BF16 / Brain Floating Point)**
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-7-bf16.png" />
+   <img src="/images/chapter3/chapter3-3-3-7-bf16.png"  alt="BF16" />
    <p>Figure 3.7 BF16</p>
 </div>
 
@@ -327,7 +327,7 @@ Percy explains: "BF16 sacrifices precision for range. For deep learning, range i
 **4. FP8 (8-bit Floating Point)**
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-8-fp8.png" />
+   <img src="/images/chapter3/chapter3-3-3-8-fp8.png"  alt="FP8" />
    <p>Figure 3.8 FP8</p>
 </div>
 
@@ -372,7 +372,7 @@ index = r * x.stride(0) + c * x.stride(1)  # Position 6
 ```
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-9-tensor-memory.png" />
+   <img src="/images/chapter3/chapter3-3-3-9-tensor-memory.png"  alt="Tensor Memory" />
    <p>Figure 3.9 Tensor Memory</p>
 </div>
 
@@ -385,7 +385,7 @@ In one sentence: **PyTorch maps the multi-dimensional logical structure of a ten
 By default, tensors are stored on CPU memory. We must move them to the GPU to use the massive parallelism of the GPU.
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-10-cpugpu-cdba90.png" />
+   <img src="/images/chapter3/chapter3-3-3-10-cpugpu-cdba90.png"  alt="CPU-GPU Communication" />
    <p>Figure 3.10 CPU-GPU Communication</p>
 </div>
 
@@ -787,8 +787,8 @@ total_memory = 4 * (num_parameters + num_activations + num_gradients + num_optim
 #### Compute (FLOPs) Analysis
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-4-back-grad.gif" />
-   <img src="/images/chapter3/chapter3-3-3-11-17e072.png" />
+   <img src="/images/chapter3/chapter3-3-3-4-back-grad.gif"  alt="Backward Gradient Propagation" />
+   <img src="/images/chapter3/chapter3-3-3-11-17e072.png"  alt="Backward Gradient Propagation" />
    <p>Figure 3.11 Backward Gradient Propagation</p>
 </div>
 
@@ -947,7 +947,7 @@ with torch.amp.autocast("cuda", dtype=torch.bfloat16):
 ### 3.6.1 Compute Is More Than "Computing"
 
 <div align="center">
-   <img src="/images/chapter3/chapter3-3-3-12-compute-memory.png" />
+   <img src="/images/chapter3/chapter3-3-3-12-compute-memory.png"  alt="Compute and Memory" />
    <p>Figure 3.12 Compute and Memory</p>
 </div>
 

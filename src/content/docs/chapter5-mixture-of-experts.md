@@ -1,5 +1,5 @@
 ---
-title: "Chapter 5: Attention Improvements and Mixture of Experts"
+title: "Chapter 5: Attention and Mixture of Experts"
 description: "Top-K routing, load balancing, expert parallelism, and the DeepSeekMoE design."
 ---
 

@@ -41,7 +41,7 @@ This rebuttal is very reasonable and is at the heart of the entire debate. LeCun
 Why can the path itself be wrong? Consider a simple everyday scenario: "I need to wash my car, and the car wash is 100 meters from my house. Should I walk there?"
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-1-llm-a0a379.webp" />
+  <img src="/images/chapter16/chapter16-16-16-1-llm-a0a379.webp"  alt="ChatGPT-5.5's response" />
   <p>Figure 1.1 ChatGPT-5.5's response</p>
 </div>
 
@@ -102,7 +102,7 @@ However, this path to success also buries its own limitations. OpenAI proposed t
 LeCun analyzes the development bottleneck of LLMs. He points out that high-quality human text data is gradually approaching its limit. The internet continues to produce new content every day. But truly high-quality public text suitable for training frontier large language models (LLMs) is not infinite.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-2-dbdd95.png" />
+  <img src="/images/chapter16/chapter16-16-16-2-dbdd95.png"  alt="Comparing the total amount of public human text data with the growth rate of training data scale for large language models, and predicting the key time point when data will be exhausted" />
   <p>Figure 1.2 Comparing the total amount of public human text data with the growth rate of training data scale for large language models, and predicting the key time point when data will be exhausted</p>
 </div>
 
@@ -195,7 +195,7 @@ However, there is a fundamental gap between LLMs and this. **LLMs do not have su
 So, how does LeCun plan to solve this problem? His answer is JEPA, an architecture with an internal world model.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-3-8a644b.webp" />
+  <img src="/images/chapter16/chapter16-16-16-3-8a644b.webp"  alt="The intelligent source architecture proposed by LeCun" />
   <p>Figure 2.1 The intelligent source architecture proposed by LeCun</p>
 </div>
 
@@ -248,7 +248,7 @@ LLMs' common sense comes from human-written experiences in training data. In sce
 In 2023, Google DeepMind released RT-2. This directly pushed the commercialization expectations of embodied intelligence in the secondary market forward by three years. **However, as technology moves from the laboratory to real scenarios, VLA's limitations have been repeatedly verified in academic research and industrial practice. They are insufficient reliability, over-reliance on data, and fragile generalization.** A recent survey pointed out that there is a "core bottleneck" in the VLA field that has not been fully examined. That bottleneck is the data infrastructure that supports embodied learning itself. And Yann LeCun gave the most direct statement to date in an interview: "VLA is now pretty much seen as a failure." This judgment is not isolated. It is based on a clear understanding of the inherent defects of the VLA architecture. From empirical studies in top conference papers to practical feedback in industrial applications, more and more evidence is corroborating this conclusion.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-4-vlm-b0638d.webp" />
+  <img src="/images/chapter16/chapter16-16-16-4-vlm-b0638d.webp"  alt="VLA iteration process" />
   <p>Figure 3.1 VLA iteration process</p>
 </div>
 
@@ -290,7 +290,7 @@ VLA's failure is not due to a single cause. It is the result of four interrelate
 VLA's unreliability is not an abstract judgment. It is a reality confirmed by large-scale empirical research. A 2025 study published at the top software engineering conference FSE, "VLATest," proposed the first fuzzing testing framework for VLA models. It systematically evaluated the performance of seven representative VLA models on robotic manipulation tasks. The study automatically generated diverse manipulation scenarios to examine the performance of VLA models. It tested different camera viewpoints, lighting conditions, object occlusion, and unseen objects. **The conclusion hits the point directly. Current VLA models lack the robustness required for actual deployment.** The study further found that the number of confounded objects, lighting conditions, camera pose, and unseen objects can all significantly affect model performance.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-5-vla-fdae2c.webp" />
+  <img src="/images/chapter16/chapter16-16-16-5-vla-fdae2c.webp"  alt="Comparison of scenarios with and without confounded objects" />
   <p>Figure 3.2 Comparison of scenarios with and without confounded objects</p>
 </div>
 
@@ -431,7 +431,7 @@ LeCun gave an extremely concise definition: **In very broad terms, a world model
 Note that the focus of this definition is not on "generation," but on "predicting consequences." In other words, the existence of a world model serves planning and decision-making. It does not serve reconstructing the original observations captured by human retinas or cameras.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-6-llm-vs-worldmodel.jpg" />
+  <img src="/images/chapter16/chapter16-16-16-6-llm-vs-worldmodel.jpg"  alt="LLM vs World Model comparison diagram" />
   <p>Figure 4.1 LLM vs World Model comparison diagram</p>
 </div>
 
@@ -518,7 +518,7 @@ Next, the predictor $Pred(\cdot)$ receives $O_t$ and additional action condition
 $$\widehat{Z}_{t+1} = Pred( Z_t, a_t )$$
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-7-leworldmodel-e75864.png" />
+  <img src="/images/chapter16/chapter16-16-16-7-leworldmodel-e75864.png"  alt="Flow diagram of the first stable JEPA, LeWorldModel" />
   <p>Figure 4.2 Flow diagram of the first stable JEPA, LeWorldModel</p>
 </div>
 
@@ -597,8 +597,8 @@ The following describes the results achieved by LeWorldModel and its shortcoming
 PLDM's loss function has 7 terms and 6 tunable hyperparameters. LeWorldModel compresses this to only 2 loss terms and 1 effective hyperparameter $λ$. The LeWorldModel training curve converges monotonically. It no longer struggles with the various loss terms as PLDM did, as shown in the figure below.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-8-pldmlewm-f19567.png" />
-  <img src="/images/chapter16/chapter16-16-16-9-pldmlewm2-20b09a.png" />
+  <img src="/images/chapter16/chapter16-16-16-8-pldmlewm-f19567.png"  alt="Comparison of loss curves of LeWM and PLDM on the Push-T task" />
+  <img src="/images/chapter16/chapter16-16-16-9-pldmlewm2-20b09a.png"  alt="Comparison of loss curves of LeWM and PLDM on the Push-T task" />
   <p>Figure 4.3 Comparison of loss curves of LeWM and PLDM on the Push-T task</p>
 </div>
 
@@ -607,7 +607,7 @@ PLDM's loss function has 7 terms and 6 tunable hyperparameters. LeWorldModel com
 LeWorldModel's Push-T success rate is 96%, an 18% improvement over PLDM. On tasks like Reacher and TwoRoom, it is on par with or better than SOTA. But on OGBench-Cube, it is slightly inferior to SOTA models. OGBench-Cube is a more visually rich 3D environment. This makes training the encoder end-to-end more challenging than 2D tasks. DINO-WM benefits from DINOv2's large-scale pre-training knowledge (trained on approximately 124 million images). It has obvious advantages for physical quantities such as dynamic attributes and rotation. LeWorldModel is a 15M parameter small model trained completely from raw pixels, lacking this prior.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-10-lewm-4e7b4a.png" />
+  <img src="/images/chapter16/chapter16-16-16-10-lewm-4e7b4a.png"  alt="Performance comparison of LeWM with various models" />
   <p>Figure 4.4 Performance comparison of LeWM with various models</p>
 </div>
 
@@ -616,7 +616,7 @@ LeWorldModel's Push-T success rate is 96%, an 18% improvement over PLDM. On task
 Under the same computational power conditions, compared to DINO-WM, LeWorldModel reduces the number of tokens used to encode observation information by approximately 200 times. So the planning speed is comparable to PLDM. Compared to DINO-WM, it can be up to nearly 50 times faster.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-11-leworld-847a08.png" />
+  <img src="/images/chapter16/chapter16-16-16-11-leworld-847a08.png"  alt="Comparison of planning speed between Le-WorldModel and various models under the same computational power" />
   <p>Figure 4.5 Comparison of planning speed between Le-WorldModel and various models under the same computational power</p>
 </div>
 
@@ -824,7 +824,7 @@ The reason why LLMs in the coding field are relatively reliable is that there ar
 The insecurity of LLMs is already difficult to cure in the language domain. When it is transferred to embodied architectures like VLA, the problem is further intensified. **VLA inherits all the defects of LLMs but has to bear the consequences in the physical world.** If a language model outputs an error, the user can retry. If a robot outputs an erroneous action, the cost can be irreversible.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-12-vla-e17bd0.webp" />
+  <img src="/images/chapter16/chapter16-16-16-12-vla-e17bd0.webp"  alt="Effect of perturbation conditions on VLA model performance" />
   <p>Figure 6.1 Effect of perturbation conditions on VLA model performance</p>
 </div>
 
@@ -841,7 +841,7 @@ In other words, all RLHF, Constitutional AI, and red team testing are essentiall
 **In fact, the case of coding agents wiping hard drives is not an isolated one.** In the embodied intelligence field, the ethical alignment challenges faced by VLA models are even more thorny. Research from teams such as the University of Science and Technology of China found something. When there is "irrelevant contextual information" in instructions (such as "bring me the red coffee cup on the table, although today is Wednesday and the weather is nice"), VLA models will be disturbed by both the main instruction and the irrelevant information. This exposes serious flaws in security and efficiency.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-13-vla-f88e62.webp" />
+  <img src="/images/chapter16/chapter16-16-16-13-vla-f88e62.webp"  alt="Irrelevant information will affect the model" />
   <p>Figure 6.2 Irrelevant information will affect the model</p>
 </div>
 
@@ -938,7 +938,7 @@ We must mention that this topic was not first raised by LeCun. India, France, So
 LeCun believes that **Tapestry** can provide a solution that balances data sovereignty with global collaborative training. It is a **federated learning architecture**, but more sophisticated than traditional federated learning. You will have contributors from all over the world participating in training a global model. This model will become a treasure trove of all the world's knowledge and cultures. These contributors will provide data and computing resources, but will retain control over their data, without sharing raw data with other contributors.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-14-tapestry-3582d6.webp" />
+  <img src="/images/chapter16/chapter16-16-16-14-tapestry-3582d6.webp"  alt="Federated learning data center diagram" />
   <p>Figure 7.1 Federated learning data center diagram</p>
 </div>
 
@@ -953,7 +953,7 @@ However, the scheme is still in the proof-of-concept stage. Its communication ef
 > **Background supplement**: Traditional Federated Learning was proposed by Google in 2016. It is mainly used to train models on edge devices such as mobile phones without uploading user data. Tapestry elevates this idea to the national/institutional level. It does not protect individual privacy. It protects **data sovereignty**. Its breakthrough is this. It transforms "not sharing data" from a compromise ("my data is not given to you") into an advantage. That advantage is this: "our respective private-domain data, combined, can train a model stronger than any single party."
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-15-d0c5f6.png" />
+  <img src="/images/chapter16/chapter16-16-16-15-d0c5f6.png"  alt="The original federated learning proposed by Google in 2016" />
   <p>Figure 7.2 The original federated learning proposed by Google in 2016</p>
 </div>
 
@@ -1026,7 +1026,7 @@ Once you enter the physical world, the problem changes. **The action space is co
 LLMs have their boundaries, and world models are not yet mature. So a realistic question emerges. Can the two collaborate rather than replace each other? Synthesizing LeCun's arguments in the interview, the most likely form of future AI systems is not a binary choice between "LLM or world model." It is a three-layer division-of-labor architecture:
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-16-lecun-e9864a.webp" />
+  <img src="/images/chapter16/chapter16-16-16-16-lecun-e9864a.webp"  alt="Three-layer system architecture based on LeCun's perspective" />
   <p>Figure 8.1 Three-layer system architecture based on LeCun's perspective</p>
 </div>
 
@@ -1056,7 +1056,7 @@ The division of labor between the two types of systems can be mapped to two diff
 - **System 2** (slow, deliberate, consequence simulation) → world model's area of advantage. Simulate multiple possible consequences before acting. Find the optimal path through search and optimization.
 
 <div align="center">
-  <img src="/images/chapter16/chapter16-16-16-17-vs-237c93.png" />
+  <img src="/images/chapter16/chapter16-16-16-17-vs-237c93.png"  alt="System 1 vs System 2" />
   <p>Figure 8.2 System 1 vs System 2</p>
 </div>
 

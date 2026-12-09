@@ -3,6 +3,9 @@
 // Render it, then add our font preload alongside it.
 import Default from '@astrojs/starlight/components/Head.astro';
 import woff2 from '@fontsource-variable/mulish/files/mulish-latin-wght-normal.woff2?url';
+
+// Absolute URL for the social card. og:image requires an absolute URL.
+const ogImage = new URL('/images/diy-llm.webp', Astro.site ?? Astro.url).href;
 ---
 
 <Default><slot /></Default>
@@ -10,6 +13,15 @@ import woff2 from '@fontsource-variable/mulish/files/mulish-latin-wght-normal.wo
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+
+{/* Social preview image. Starlight emits og:title/description and a
+    summary_large_image twitter card, but no image, so shared links render
+    blank. A single 1600x900 site-wide image is enough for this course. */}
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1600" />
+<meta property="og:image:height" content="900" />
+<meta property="og:image:alt" content="Diy-LLM: how large language models are forged" />
+<meta name="twitter:image" content={ogImage} />
 
 <link
 	rel="preload"

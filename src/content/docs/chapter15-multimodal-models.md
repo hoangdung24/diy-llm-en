@@ -37,7 +37,7 @@ In the AI industry, there is a "north star" goal, the so-called **Omni Model (�
 Today, Google's Gemini and OpenAI's GPT series both carry the label "natively multimodal". But the specific implementation details are not public. This lecture dissects the design ideas of the open-source community solutions. This way, you can see the inner workings of multimodal models.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-1-d3e19a.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-1-d3e19a.webp" width="80%"  alt="A panoramic view of multimodal modeling: from pure text to arbitrary-modality input/output" />
   <p>Figure 15.1 A panoramic view of multimodal modeling: from pure text to arbitrary-modality input/output</p>
 </div>
 
@@ -88,7 +88,7 @@ The question arises: **What is the equivalent of "crawling the internet" for ima
 OpenAI's researchers gave a clever answer. The internet naturally contains a large number of "image-text pairs". Almost every image on a webpage has a caption, an adjacent title, an alt attribute, and more. CLIP used this kind of "natural annotation".
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-33-c039c1.png" width="95%" />
+  <img src="/images/chapter15/chapter15-15-15-33-c039c1.png" width="95%"  alt="Naturally occurring image-text pairs on the web: several text sources &quot;annotate&quot; every image (alt attributes, captions, surrounding text)" />
   <p>Figure 15.2 Naturally occurring image-text pairs on the web: several text sources "annotate" every image (alt attributes, captions, surrounding text)</p>
 </div>
 
@@ -99,7 +99,7 @@ OpenAI's researchers gave a clever answer. The internet naturally contains a lar
 CLIP's training objective is very simple. Given a batch of $n$ (image, text) pairs:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-2-clip-2d8844.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-2-clip-2d8844.webp" width="85%"  alt="CLIP architecture: image and text are encoded separately and dot-producted in a shared space" />
   <p>Figure 15.3 CLIP architecture: image and text are encoded separately and dot-producted in a shared space</p>
 </div>
 
@@ -133,7 +133,7 @@ def clip_loss(image_embeds, text_embeds, temperature):
 ```
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-3-clip-69a917.webp" width="70%" />
+  <img src="/images/chapter15/chapter15-15-15-3-clip-69a917.webp" width="70%"  alt="Core code for CLIP loss computation: similarity matrix + bidirectional cross-entropy" />
   <p>Figure 15.4 Core code for CLIP loss computation: similarity matrix + bidirectional cross-entropy</p>
 </div>
 
@@ -166,7 +166,7 @@ This pipeline works well for ImageNet-style "centered subject" images. But it lo
 CLIP's team experimented with both ResNet and Vision Transformer as the visual backbone network. The conclusion was that **ViT (Vision Transformer) performed better**. When people say "CLIP" today, they usually mean the ViT version.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-5-vision-transformer.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-5-vision-transformer.webp" width="85%"  alt="Vision Transformer architecture" />
   <p>Figure 15.5 Vision Transformer architecture</p>
 </div>
 
@@ -196,7 +196,7 @@ Traditional ImageNet training requires 1.2 million manually annotated images wit
 The approach constructs 1,000 prompt templates, for example "a photo of a {class}". It dot-products the image features with these 1,000 text features, and picks the highest-scoring class. This process is called zero-shot classification.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-4-clip-6466f3.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-4-clip-6466f3.png" width="80%"  alt="Contrastive learning vs. direct text generation: computational efficiency comparison" />
   <p>Figure 15.6 Contrastive learning vs. direct text generation: computational efficiency comparison</p>
 </div>
 
@@ -230,7 +230,7 @@ These limitations directly inspired SigLIP, which we cover in the next section. 
 CLIP's loss is essentially an $n$-way softmax classification problem. SigLIP replaces it with a **pairwise binary classification problem**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-6-siglip-ea6c00.webp" width="70%" />
+  <img src="/images/chapter15/chapter15-15-15-6-siglip-ea6c00.webp" width="70%"  alt="SigLIP loss: each (image, text) pair is judged independently" />
   <p>Figure 15.7 SigLIP loss: each (image, text) pair is judged independently</p>
 </div>
 
@@ -279,7 +279,7 @@ CLIP's loss needs the entire batch's similarity matrix before it does softmax. T
 SigLIP's natural decomposability makes **a DDP (Distributed Data Parallel)-like parallel strategy** possible:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-7-siglip-30f91d.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-7-siglip-30f91d.webp" width="80%"  alt="SigLIP cross-device parallelism: each device computes only its own subset of pairs" />
   <p>Figure 15.8 SigLIP cross-device parallelism: each device computes only its own subset of pairs</p>
 </div>
 
@@ -348,7 +348,7 @@ This is essentially a kind of **"mid-training" or "post-training"** approach. Sp
 [LLaVA (Large Language and Vision Assistant)](https://arxiv.org/pdf/2304.08485) is an open-source VLM. Microsoft and the University of Wisconsin released it in 2023. Its performance was not as good as GPT-4V. But it **fully open-sourced both the model weights and the training data**. This gave the community its first clear view of a VLM's internal structure.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-8-llava-249265.png" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-8-llava-249265.png" width="85%"  alt="LLaVA architecture: CLIP + linear projection + Vicuna" />
   <p>Figure 15.9 LLaVA architecture: CLIP + linear projection + Vicuna</p>
 </div>
 
@@ -367,7 +367,7 @@ LLaVA's team faced a difficult problem. "Image-text dialogue" data is very scarc
 They came up with a clever solution: **use GPT-4 to synthesize dialogue data**.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-9-llava-a743fa.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-9-llava-a743fa.webp" width="85%"  alt="LLaVA's data generation pipeline: based on COCO annotations + GPT-4 synthesis" />
   <p>Figure 15.10 LLaVA's data generation pipeline: based on COCO annotations + GPT-4 synthesis</p>
 </div>
 
@@ -396,7 +396,7 @@ In the end, they obtained **158K synthesized dialogues** for training LLaVA.
 Stage 1 only trains the linear projection $W$. It teaches the projection that "image vectors and text vectors must be aligned in space". Stage 2 unfreezes the LM, and the LM learns "how to answer questions after seeing an image".
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-10-llava-430c65.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-10-llava-430c65.webp" width="80%"  alt="LLaVA inference example: identifying &quot;unusual&quot; content" />
   <p>Figure 15.11 LLaVA inference example: identifying "unusual" content</p>
 </div>
 
@@ -407,7 +407,7 @@ LLaVA's paper has a classic example. A user asks "What's unusual about this imag
 LLaVA 1.5 and LLaVA-Next are incremental improvements. The [LLaVA OneVision](https://arxiv.org/pdf/2408.03326) released in 2024 expanded the goal: handling more complex inputs like multiple images and video.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-11-llava-onevision-3e1f74.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-11-llava-onevision-3e1f74.webp" width="85%"  alt="LLaVA OneVision architecture: SigLIP + 2-layer MLP + Qwen-2" />
   <p>Figure 15.12 LLaVA OneVision architecture: SigLIP + 2-layer MLP + Qwen-2</p>
 </div>
 
@@ -427,7 +427,7 @@ The most noteworthy engineering innovation in LLaVA OneVision is **AnyRes**. The
 Recall CLIP. It resizes the image to 336×336 and then crops it to a square. This is fine for "centered subject" ImageNet-style images. But it is bad for **document screenshots, charts, and long images**, because the text becomes too small to read.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-12-anyres-015688.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-12-anyres-015688.webp" width="80%"  alt="AnyRes principle: global view + multiple 336×336 crops" />
   <p>Figure 15.13 AnyRes principle: global view + multiple 336×336 crops</p>
 </div>
 
@@ -441,7 +441,7 @@ AnyRes's approach:
 **Resolution strategies for three modalities**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-13-b7a395.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-13-b7a395.webp" width="80%"  alt="LLaVA OneVision's differentiated handling for single image / multi-image / video" />
   <p>Figure 15.14 LLaVA OneVision's differentiated handling for single image / multi-image / video</p>
 </div>
 
@@ -458,14 +458,14 @@ AnyRes's approach:
 LLaVA OneVision continues to uphold the "quality over quantity" philosophy:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-14-llava-onevision-be8970.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-14-llava-onevision-be8970.webp" width="80%"  alt="LLaVA OneVision's data composition" />
   <p>Figure 15.15 LLaVA OneVision's data composition</p>
 </div>
 
 The training process is divided into three stages:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-15-llava-onevision-e51802.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-15-llava-onevision-e51802.webp" width="80%"  alt="LLaVA OneVision's three-stage training pipeline" />
   <p>Figure 15.16 LLaVA OneVision's three-stage training pipeline</p>
 </div>
 
@@ -478,7 +478,7 @@ The training process is divided into three stages:
 The most interesting finding from LLaVA OneVision is **Cross-Modal Transfer**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-16-17cdba.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-16-17cdba.webp" width="85%"  alt="Cross-modal transfer example: trained on single images, can perform multi-image tasks at test time" />
   <p>Figure 15.17 Cross-modal transfer example: trained on single images, can perform multi-image tasks at test time</p>
 </div>
 
@@ -489,17 +489,17 @@ Specific examples:
 - **Video object tracking**: The training data contains only "single-image visual prompting (circling a target)". But the model can do continuous tracking on video.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-17-gui-agent-1589f0.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-17-gui-agent-1589f0.webp" width="80%"  alt="GUI Agent capability: single-image OCR training → multi-step screenshot analysis" />
   <p>Figure 15.18 GUI Agent capability: single-image OCR training → multi-step screenshot analysis</p>
 </div>
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-18-5dfe7b.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-18-5dfe7b.webp" width="80%"  alt="Video object tracking: single-image visual prompting → video cross-frame tracking" />
   <p>Figure 15.19 Video object tracking: single-image visual prompting → video cross-frame tracking</p>
 </div>
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-32-llava-onevision-9a2012.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-32-llava-onevision-9a2012.webp" width="80%"  alt="LLaVA OneVision's capability curves at different training stages" />
   <p>Figure 15.20 LLaVA OneVision's capability curves at different training stages</p>
 </div>
 
@@ -514,7 +514,7 @@ LLaVA is the "open-source demonstration from academia". The **Qwen-VL series** i
 ### 15.5.1 Qwen-VL: Cross-Attention Adapter
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-19-qwen-vl-fa7f63.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-19-qwen-vl-fa7f63.webp" width="85%"  alt="Overview of Qwen-VL's three-stage training" />
   <p>Figure 15.21 Overview of Qwen-VL's three-stage training</p>
 </div>
 
@@ -540,12 +540,12 @@ These special tokens let the model "draw" detection boxes and conduct cross-imag
 **Three-stage training**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-20-qwen-vl1-fac47d.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-20-qwen-vl1-fac47d.png" width="80%"  alt="Qwen-VL Stage 1 details" />
   <p>Figure 15.22 Qwen-VL Stage 1 details</p>
 </div>
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-21-qwen-vl2-c614c4.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-21-qwen-vl2-c614c4.webp" width="80%"  alt="Qwen-VL Stage 2 details" />
   <p>Figure 15.23 Qwen-VL Stage 2 details</p>
 </div>
 
@@ -556,7 +556,7 @@ These special tokens let the model "draw" detection boxes and conduct cross-imag
 **Capability showcase**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-22-qwen-vl-3d66c4.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-22-qwen-vl-3d66c4.webp" width="85%"  alt="Qwen-VL's capabilities: bilingual Chinese/English, code understanding, object detection, OCR" />
   <p>Figure 15.24 Qwen-VL's capabilities: bilingual Chinese/English, code understanding, object detection, OCR</p>
 </div>
 
@@ -577,7 +577,7 @@ Previously, VLMs all resized images to a fixed size (336×336, 448×448, etc.). 
 - Different resolution images produce different numbers of visual tokens. But the **downsampling rate is fixed** at 4 patches per group, producing 66 tokens.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-23-qwen2-vl-74077d.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-23-qwen2-vl-74077d.webp" width="85%"  alt="Qwen2-VL architecture: dynamic resolution + M-RoPE" />
   <p>Figure 15.25 Qwen2-VL architecture: dynamic resolution + M-RoPE</p>
 </div>
 
@@ -593,7 +593,7 @@ But multimodal input has **2D or even 3D structure**:
 **M-RoPE** generalizes RoPE to multiple dimensions. For each patch/token, the position becomes a triple $(t, h, w)$, corresponding to time, height, and width respectively. RoPE is computed separately for each dimension, and the results are concatenated.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-24-rope-5c17fc.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-24-rope-5c17fc.webp" width="85%"  alt="M-RoPE principle: 3D positional encoding (time, height, width)" />
   <p>Figure 15.26 M-RoPE principle: 3D positional encoding (time, height, width)</p>
 </div>
 
@@ -604,7 +604,7 @@ Intuitively, M-RoPE lets the model naturally distinguish two patches that are "s
 Qwen2-VL supports 2 fps sampling with up to 16,384 video tokens. This is enough to cover several minutes of video.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-25-qwen2-vl-99f0a2.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-25-qwen2-vl-99f0a2.webp" width="85%"  alt="Qwen2-VL's capabilities showcase" />
   <p>Figure 15.27 Qwen2-VL's capabilities showcase</p>
 </div>
 
@@ -615,7 +615,7 @@ Qwen2-VL supports 2 fps sampling with up to 16,384 video tokens. This is enough 
 **Five key improvements**:
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-26-qwen3-vl-0b927e.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-26-qwen3-vl-0b927e.webp" width="80%"  alt="Qwen3-VL overview" />
   <p>Figure 15.28 Qwen3-VL overview</p>
 </div>
 
@@ -642,7 +642,7 @@ Previously, video timestamps were implicit in positional encodings. Qwen3-VL tur
 Traditional VLM architecture is "vision encoder → projector → LM". The vision encoder's information is injected into the LM **only once** through the projector. Qwen3-VL introduces **DeepStack**: injecting the vision encoder's **multiple layers'** outputs into the LM's **different layers** respectively.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-27-qwen3-vl-33d179.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-27-qwen3-vl-33d179.png" width="80%"  alt="Qwen3-VL pre-training 4 stages + post-training 3 stages" />
   <p>Figure 15.29 Qwen3-VL pre-training 4 stages + post-training 3 stages</p>
 </div>
 
@@ -662,7 +662,7 @@ Qwen3-VL's training pipeline is very complex:
 - **Post-training 3 stages**: Long CoT (Chain of Thought, 思维链) SFT → knowledge distillation → reinforcement learning.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-28-qwen3-vl-f3d07c.webp" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-28-qwen3-vl-f3d07c.webp" width="80%"  alt="Qwen3-VL evaluation results" />
   <p>Figure 15.30 Qwen3-VL evaluation results</p>
 </div>
 
@@ -687,14 +687,14 @@ If successful, the entire model is a standard Transformer. From image generation
 ### 15.6.1 The Philosophy of Full Tokenization
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-29-chameleon-17919f.png" width="80%" />
+  <img src="/images/chapter15/chapter15-15-15-29-chameleon-17919f.png" width="80%"  alt="Chameleon concept: both images and text become discrete tokens" />
   <p>Figure 15.31 Chameleon concept: both images and text become discrete tokens</p>
 </div>
 
 Behind this philosophy is the vision of the Omni Model. Text, image, audio, and video share the same token space, and the model no longer distinguishes "modality". It sees only a "token sequence". This kind of unification is appealing from an **aesthetic** standpoint.
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-30-chameleon-e09bf0.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-30-chameleon-e09bf0.webp" width="85%"  alt="Chameleon-generated mixed image-text example" />
   <p>Figure 15.32 Chameleon-generated mixed image-text example</p>
 </div>
 
@@ -703,7 +703,7 @@ Behind this philosophy is the vision of the Omni Model. Text, image, audio, and 
 To convert images into discrete tokens, we need a tool called **VQ-VAE** (Vector Quantized Variational Autoencoder):
 
 <div align="center">
-  <img src="/images/chapter15/chapter15-15-15-31-vq-vae-e3ae7b.webp" width="85%" />
+  <img src="/images/chapter15/chapter15-15-15-31-vq-vae-e3ae7b.webp" width="85%"  alt="VQ-VAE architecture: Encoder + Quantization + Decoder" />
   <p>Figure 15.33 VQ-VAE architecture: Encoder + Quantization + Decoder</p>
 </div>
 

@@ -944,7 +944,7 @@ Large language models achieve clear results on some text tasks at the cost of in
 
 >One-sentence summary. Speculative decoding reduces the large model's serial decoding steps. It does this through "parallel verification of generated token consistency." Cascade decoding reduces the large model's call frequency. It uses "risk-aware routing based on token distribution uncertainty."
 
-![10](https://github.com/user-attachments/assets/e4354763-8790-4261-a85f-f26909d31d61)
+![Animation comparing speculative cascade and speculative decoding on a GSM8K arithmetic problem. Draft tokens are yellow and verified tokens are red.](https://github.com/user-attachments/assets/e4354763-8790-4261-a85f-f26909d31d61)
 
 *Animation demonstration: Compare speculative cascade and speculative decoding methods on an arithmetic problem. The problem comes from the GSM8K dataset ("Mary has 30 sheep total. She collects 1kg of milk daily from half of them and 2kg of milk from the other half. How much milk does she collect daily?"). Draft tokens shown in yellow, verified tokens in red. The speculative cascade method arrives at the correct answer faster than speculative decoding.*
 

@@ -1,5 +1,5 @@
 ---
-title: "Chapter 14: Reinforcement Learning with Verifiable Rewards"
+title: "Chapter 14: RLVR and Verifiable Rewards"
 description: "GRPO, rule-based verifiers, outcome and process rewards, and the R1 training recipe."
 ---
 
@@ -209,7 +209,7 @@ Intuitive explanation:
 The figure below shows the overall PPO training process for a language model in RLHF. RLHF means Reinforcement Learning from Human Feedback.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-0-ppo-flowchart.png" />
+   <img src="/images/chapter14/chapter14-14-14-0-ppo-flowchart.png"  alt="PPO algorithm flow chart" />
    <p>Figure 14.0 PPO algorithm flow chart</p>
 </div>
 
@@ -266,14 +266,14 @@ A complete training process has these phases:
 When we look at OpenAI's [PPO](https://spinningup.openai.com/en/latest/algorithms/ppo.html) algorithm documentation, it seems very simple:
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-1-ppo-0c0063.png" />
+   <img src="/images/chapter14/chapter14-14-14-1-ppo-0c0063.png"  alt="PPO algorithm pseudocode" />
    <p>Figure 14.1 PPO algorithm pseudocode</p>
 </div>
 
 But in practice, the theory and the implementation of PPO are two completely different things. PPO theory is concise, but the actual tuning and implementation pitfalls are numerous. Examples include value function training, advantage estimation, KL control, and reward normalization. One blog even lists [37 PPO implementation details](https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details/). It finds that different PPO variants show different scores in RL benchmarks.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-2-ppo-a10905.webp" />
+   <img src="/images/chapter14/chapter14-14-14-2-ppo-a10905.webp"  alt="Effect of PPO implementation details on performance" />
    <p>Figure 14.2 Effect of PPO implementation details on performance</p>
 </div>
 
@@ -426,7 +426,7 @@ def compute_loss(self, rollouts):
 In the PPO training process of language models, what does a healthy, reasonable training curve look like?
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-3-ppo-601b12.webp" />
+   <img src="/images/chapter14/chapter14-14-14-3-ppo-601b12.webp"  alt="PPO training process curve" />
    <p>Figure 14.3 PPO training process curve</p>
  </div>
 
@@ -464,7 +464,7 @@ DPO (Direct Preference Optimization) is a recent alternative. It bypasses the tr
 **GRPO (Group Relative Policy Optimization)** is an algorithm from the [DeepSeekMath](https://arxiv.org/pdf/2402.03300) paper. It came to prominence in [Deepseek-R1](https://arxiv.org/abs/2501.12948). GRPO removes the value function and advantage computation on top of PPO. This is the biggest change to PPO and the fundamental reason for its lightweight nature. GRPO also uses a completely new way to estimate "advantage," namely the "z-score within group."
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-4-ppogrpo-2e35f1.png" />
+   <img src="/images/chapter14/chapter14-14-14-4-ppogrpo-2e35f1.png"  alt="Comparison of PPO and GRPO" />
    <p>Figure 14.4 Comparison of PPO and GRPO</p>
  </div>
 
@@ -659,7 +659,7 @@ episodes = {
 How does GRPO perform in practice? The figure below shows model performance on two mathematical reasoning benchmarks:
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-5-grpo-d1a1e1.png" />
+   <img src="/images/chapter14/chapter14-14-14-5-grpo-d1a1e1.png"  alt="Performance comparison of GRPO with other training methods on two mathematical reasoning benchmarks" />
    <p>Figure 14.5 Performance comparison of GRPO with other training methods on two mathematical reasoning benchmarks</p>
  </div>
 
@@ -686,7 +686,7 @@ GRPO normalizes rewards or computes advantages through the "within-group z-score
 What does an unbiased gradient version of GRPO look like?
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-6-dr-grpogrpo-733932.webp" />
+   <img src="/images/chapter14/chapter14-14-14-6-dr-grpogrpo-733932.webp"  alt="Mathematical formula and performance comparison of Dr. GRPO and standard GRPO" />
    <p>Figure 14.6 Mathematical formula and performance comparison of Dr. GRPO and standard GRPO</p>
 </div>
 
@@ -723,7 +723,7 @@ Here we introduce three works on RLVR:
 The [DeepSeek R1](https://arxiv.org/pdf/2501.12948) paper caused quite a sensation.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-7-deepseek-r1-3a2acf.png" />
+   <img src="/images/chapter14/chapter14-14-14-7-deepseek-r1-3a2acf.png"  alt="DeepSeek-R1 attracts widespread attention" />
    <p>Figure 14.7 DeepSeek-R1 attracts widespread attention</p>
 </div>
 
@@ -737,7 +737,7 @@ What's special about R1?
 They follow the GRPO results from the DeepSeekMath paper.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-8-grpo-1d8ada.png" />
+   <img src="/images/chapter14/chapter14-14-14-8-grpo-1d8ada.png"  alt="Comparison of GRPO and other algorithms" />
    <p>Figure 14.8 Comparison of GRPO and other algorithms</p>
 </div>
 
@@ -753,7 +753,7 @@ The success of DeepSeek R1 proves the **huge potential of pure reinforcement lea
     - Data: Not disclosed
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-9-deepseek-r1-zeroopenai-o1-429aa3.png" />
+   <img src="/images/chapter14/chapter14-14-14-9-deepseek-r1-zeroopenai-o1-429aa3.png"  alt="Performance comparison of Deepseek-R1-Zero and OpenAI-o1 on related reasoning benchmarks" />
    <p>Figure 14.9 Performance comparison of Deepseek-R1-Zero and OpenAI-o1 on related reasoning benchmarks</p>
 </div>
 
@@ -762,14 +762,14 @@ In most cases, DeepSeek-R1 performs comparably to or better than o1-mini. On sev
 **Deepseek-R1-Zero produced an interesting phenomenon called Aha Moment (顿悟时刻)**: In the middle of training, the model began to learn self-reflection (Self-correction). An example is this quote: "wait, I calculated it wrong, I should try again...".
     
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-10-deepseek-r1-zeroaime-a602b2.png" />
+   <img src="/images/chapter14/chapter14-14-14-10-deepseek-r1-zeroaime-a602b2.png"  alt="DeepSeek-R1-Zero's AIME accuracy and average response length on the training set during training" />
    <p>Figure 14.10 DeepSeek-R1-Zero's AIME accuracy and average response length on the training set during training</p>
 </div>
 
 The increase in thinking time promotes the autonomous development of complex behaviors. Specifically, DeepSeek-R1-Zero increasingly shows advanced reasoning strategies, such as reflective reasoning and systematic exploration of alternative solutions. This clearly improves its performance on verifiable tasks like math and coding. 
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-11-aha-moment-945571.png" />
+   <img src="/images/chapter14/chapter14-14-14-11-aha-moment-945571.png"  alt="Discovery of aha moment" />
    <p>Figure 14.11 Discovery of aha moment</p>
 </div>
 
@@ -780,14 +780,14 @@ Notably, during the training process, DeepSeek-R1-Zero shows an "aha moment." Th
 GRPO uses a biased optimization objective. Sometimes the optimization objective (a reward model or DPO's loss function) is inadvertently biased toward outputs of a specific length. Then the model, in the process of maximizing this objective, shows a "length bias."
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-6-dr-grpogrpo-733932-2.webp" />
+   <img src="/images/chapter14/chapter14-14-14-6-dr-grpogrpo-733932-2.webp"  alt="Mathematical formula and performance comparison of Dr. GRPO and standard GRPO" />
    <p>Figure 14.6 Mathematical formula and performance comparison of Dr. GRPO and standard GRPO</p>
 </div>
 
 The base model had already exhibited the "aha moment" phenomenon:
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-12-deepseek-v3-baseaha-moment-e72abd.png" />
+   <img src="/images/chapter14/chapter14-14-14-12-deepseek-v3-baseaha-moment-e72abd.png"  alt="Case where DeepSeek-V3-Base had already exhibited the aha-moment phenomenon" />
    <p>Figure 14.12 Case where DeepSeek-V3-Base had already exhibited the aha-moment phenomenon</p>
 </div>
 
@@ -796,7 +796,7 @@ The base model had already exhibited the "aha moment" phenomenon:
 Although DeepSeek-R1-Zero shows powerful reasoning capabilities, it also faces some problems. DeepSeek-R1-Zero has challenges in readability and language mixing, because DeepSeek-V3-Base is trained on multiple languages, especially English and Chinese. To address these issues, the Deepseek team developed DeepSeek-R1, whose process is shown in Figure 2.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-13-deepseek-r1-534890.webp" />
+   <img src="/images/chapter14/chapter14-14-14-13-deepseek-r1-534890.webp"  alt="Deepseek-R1 development process" />
    <p>Figure 14.13 Deepseek-R1 development process</p>
 </div>
 
@@ -812,7 +812,7 @@ For the collection of cold-start long chain-of-thought data, the team first coll
 DeepSeek-R1-Zero's summary provides only the final answer. So they used the summary prompt in Listing 1. It generates a concise, human-readable solution. The solution outlines the reasoning steps and final results.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-14-b16084.png" />
+   <img src="/images/chapter14/chapter14-14-14-14-b16084.png"  alt="Prompt for generating human-readable answers" />
    <p>Figure 14.14 Prompt for generating human-readable answers</p>
 </div>
 
@@ -831,7 +831,7 @@ On DeepSeek-R1-Dev3, RL continues. For reasoning data, rule-based rewards are us
 ##### How does DeepSeek-R1 perform?
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-15-deepseek-r1-d33545.webp" />
+   <img src="/images/chapter14/chapter14-14-14-15-deepseek-r1-d33545.webp"  alt="Comparison of DeepSeek-R1 and other models" />
    <p>Figure 14.15 Comparison of DeepSeek-R1 and other models</p>
 </div>
 
@@ -840,7 +840,7 @@ On DeepSeek-R1-Dev3, RL continues. For reasoning data, rule-based rewards are us
 Another huge contribution of R1 is the proof of a new idea. The reasoning ability of a large model can go into a small model. The 800k pieces of data generated by R1 fine-tune Qwen2.5. The student model (Qwen2.5) then learns the reasoning ability of the teacher model (R1)!
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-16-deepseek-r1-b7d688.webp" />
+   <img src="/images/chapter14/chapter14-14-14-16-deepseek-r1-b7d688.webp"  alt="Comparison of Deepseek-R1 distilled models and other models" />
    <p>Figure 14.16 Comparison of Deepseek-R1 distilled models and other models</p>
 </div>
 
@@ -849,7 +849,7 @@ Another huge contribution of R1 is the proof of a new idea. The reasoning abilit
 The Deepseek-R1 paradigm can yield a powerful reasoning model. We can also get a reasoning model with decent performance by using Base+SFT directly.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-17-s11k-06c650.webp" />
+   <img src="/images/chapter14/chapter14-14-14-17-s11k-06c650.webp"  alt="s1 uses 1k high-quality samples to improve math reasoning ability" />
    <p>Figure 14.17 s1 uses 1k high-quality samples to improve math reasoning ability</p>
 </div>
 
@@ -858,7 +858,7 @@ The Li Fei-Fei team's article [s1: Simple test-time scaling](https://arxiv.org/p
 Shanghai Jiao Tong University's Liu Pengfei team also reached a similar conclusion in [LIMO: Less is More for Reasoning](https://arxiv.org/pdf/2502.03387). It uses 800 high-quality data with long chain-of-thought. SFT on Qwen2.5-32B-Instruct greatly improved the model's math reasoning ability.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-18-limo-800-0b5e2a.png" />
+   <img src="/images/chapter14/chapter14-14-18-limo-800-0b5e2a.png"  alt="s1 uses 1k high-quality samples to improve math reasoning ability" />
    <p>Figure 14.18 s1 uses 1k high-quality samples to improve math reasoning ability</p>
 </div>
 
@@ -869,7 +869,7 @@ Shanghai Jiao Tong University's Liu Pengfei team also reached a similar conclusi
 Reasoning models can also come from the Base+RL route. Deepseek-R1-Zero is one example. Two works [LIMR](https://arxiv.org/abs/2502.11886) (Qwen2.5-Math-7B+PPO) and [Less is More: Improving LLM Alignment via Preference Data Selection](https://arxiv.org/abs/2502.14560) (llama3-8B+DPO) also prove the feasibility of this route.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-19-limr-dac1cf.png" />
+   <img src="/images/chapter14/chapter14-14-14-19-limr-dac1cf.png"  alt="Performance comparison of limr and other models" />
    <p>Figure 14.19 Performance comparison of limr and other models</p>
 </div>
 
@@ -896,7 +896,7 @@ In summary, MCTS can improve performance during inference when paired with a pre
 #### Long Chain-of-Thought Reasoning Strategy
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-20-kimi-k1-5-f91748.png" />
+   <img src="/images/chapter14/chapter14-14-14-20-kimi-k1-5-f91748.png"  alt="Kimi-k1.5 long chain-of-thought results" />
    <p>Figure 14.20 Kimi-k1.5 long chain-of-thought results</p>
 </div>
 
@@ -979,21 +979,21 @@ Rewards:
 Kimi-k1.5 is roughly comparable in performance to "o1," and possibly better:
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-21-kimi-k1-5-957929.png" />
+   <img src="/images/chapter14/chapter14-14-14-21-kimi-k1-5-957929.png"  alt="Kimi-k1.5 long chain-of-thought results" />
    <p>Figure 14.21 Kimi-k1.5 long chain-of-thought results</p>
 </div>
 
 Other interesting results:
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-22-kimi-k1-5-7aba70.webp" />
+   <img src="/images/chapter14/chapter14-14-14-22-kimi-k1-5-7aba70.webp"  alt="Kimi-k1.5 long chain-of-thought results" />
    <p>Figure 14.22 Kimi-k1.5 long chain-of-thought results</p>
 </div>
 
 #### Ablation Experiments
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-23-kimi-k1-5rest-57ac47.webp" />
+   <img src="/images/chapter14/chapter14-14-14-23-kimi-k1-5rest-57ac47.webp"  alt="Comparison of Kimi-k1.5 and ReST for policy gradient optimization" />
    <p>Figure 14.23 Comparison of Kimi-k1.5 and ReST for policy gradient optimization</p>
 </div>
 
@@ -1005,14 +1005,14 @@ Other interesting results:
 The largest model in the Qwen3 family, Qwen3-235B-A22B, outperforms OpenAI-o1 and Deepseek-R1. Qwen3-32B is even comparable to o1.
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-24-qwen3-66cabb.webp" />
+   <img src="/images/chapter14/chapter14-14-14-24-qwen3-66cabb.webp"  alt="Performance comparison of Qwen3 and other models" />
    <p>Figure 14.24 Performance comparison of Qwen3 and other models</p>
 </div>
 
 The Qwen3 post-training process is carefully designed with two core objectives:
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-25-qwen3-8f2b7c.png" />
+   <img src="/images/chapter14/chapter14-14-14-25-qwen3-8f2b7c.png"  alt="Post-training pipeline of Qwen3 series models" />
    <p>Figure 14.25 Post-training pipeline of Qwen3 series models</p>
 </div>
 
@@ -1036,7 +1036,7 @@ Thinking mode fusion controls the length of CoT.
 1. Mix labeled non-thinking and thinking data
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-26-sft-fd1fb0.png" />
+   <img src="/images/chapter14/chapter14-14-14-26-sft-fd1fb0.png"  alt="Example of SFT data in the thinking mode fusion stage" />
    <p>Figure 14.26 Example of SFT data in the thinking mode fusion stage</p>
 </div>
 
@@ -1049,7 +1049,7 @@ Thinking mode fusion has an additional advantage. Once the model learns to respo
 This figure shows how model performance (Pass@1) varies with the "thinking budget" (in K tokens) in two modes. The modes are "thinking mode" and "non-thinking mode." The results are on different benchmarks (AIME'24, AIME'25, LiveCodeBench (v5), GPQA Diamond).
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-27-qwen3-235b-a22bthinking-budget-9625c2.png" />
+   <img src="/images/chapter14/chapter14-14-14-27-qwen3-235b-a22bthinking-budget-9625c2.png"  alt="Qwen3-235B-A22B performance with thinking budget" />
    <p>Figure 14.27 Qwen3-235B-A22B performance with thinking budget</p>
 </div>
 
@@ -1058,7 +1058,7 @@ This figure shows how model performance (Pass@1) varies with the "thinking budge
 The figure below shows the performance changes of the Qwen3-32B model at different post-training stages:
 
 <div align="center">
-   <img src="/images/chapter14/chapter14-14-14-28-qwen3-32b-935a1a.png" />
+   <img src="/images/chapter14/chapter14-14-14-28-qwen3-32b-935a1a.png"  alt="Qwen3-32B performance at different stages" />
    <p>Figure 14.28 Qwen3-32B performance at different stages</p>
 </div>
 

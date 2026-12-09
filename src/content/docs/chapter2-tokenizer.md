@@ -62,7 +62,7 @@ Training a tokenizer for modern LLMs can be broken into four steps: Prepare Corp
 ```
 
 <div align="center">
-<img src="/images/chapter2/chapter2-att-14b349a5-167d-4f66-825b-2951e87d0dc6.jpg"/>
+<img src="/images/chapter2/chapter2-att-14b349a5-167d-4f66-825b-2951e87d0dc6.jpg" alt="Tokenizer Training Process" />
    <p>Figure 2.2 Tokenizer Training Process</p>
 </div>
 

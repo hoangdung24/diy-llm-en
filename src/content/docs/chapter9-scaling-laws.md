@@ -28,8 +28,8 @@ A 1993 NeurIPS paper from Bell Labs [《Learning Curves: Asymptotic Values and R
 > **About NeurIPS**: The Conference on Neural Information Processing Systems (NeurIPS), formerly known as NIPS, is an academic conference. It covers machine learning and computational neuroscience. It runs each December. Scholars from Caltech and Bell Labs first proposed it in 1986, and the first conference took place in 1987. Until 2000, the conference was always in Denver, USA. Since then, it has taken place in multiple locations across the US, Spain, and Canada.
 
 <div align="center">
-   <img src="/images/chapter9/chapter9-9-79e6d3.webp" width="400"/>
-   <img src="/images/chapter9/chapter9-9-147930.png" width="400"/>
+   <img src="/images/chapter9/chapter9-9-79e6d3.webp" width="400" alt="Early Bell Labs research on (data) scaling laws" />
+   <img src="/images/chapter9/chapter9-9-147930.png" width="400" alt="Early Bell Labs research on (data) scaling laws" />
    <p>Figure 9.1 Early Bell Labs research on (data) scaling laws</p>
 </div>
 
@@ -41,7 +41,7 @@ Banko & Brill's classic ACL 2001 NLP paper [《Scaling to Very Very Large Corpor
 > Task: The model must determine from context that "to" belongs in the blank, not "two" or "too."
 
 <div align="center">
-   <img src="/images/chapter9/chapter9-9-24b6ed.png" />
+   <img src="/images/chapter9/chapter9-9-24b6ed.png"  alt="Learning curves on confusion set disambiguation tasks" />
    <p>Figure 9.2 Learning curves on confusion set disambiguation tasks</p>
 </div>
 
@@ -56,22 +56,22 @@ Key conclusions from the paper:
 - **Performance is predictable**. With very little parallel data (for example, 10,000 sentence pairs), their method held prediction error within 1.5 BLEU. Even without any parallel data at all, they can still predict the shape of the learning curve roughly. They needed only an analysis of monolingual data features, such as morphological complexity.
 
 <div align="center">
-   <img src="/images/chapter9/chapter9-9-19f36c.png" width="400"/>
-   <img src="/images/chapter9/chapter9-9-40b1bb.png" width="400"/>
+   <img src="/images/chapter9/chapter9-9-19f36c.png" width="400" alt="Curve fitting on test datasets using different curve families" />
+   <img src="/images/chapter9/chapter9-9-40b1bb.png" width="400" alt="Curve fitting on test datasets using different curve families" />
    <p>Figure 9.3 Curve fitting on test datasets using different curve families</p>
 </div>
 
 Hestness et al. (2017) [《Deep Learning Scaling is Predictable, Empirically》](https://arxiv.org/abs/1712.00409) ran the earliest large-scale neural network scaling law research. They found that model performance follows a predictable power-law relationship across multiple tasks (machine translation, language modeling, speech recognition). They proposed the famous "three-phase" learning curve. The phases are the small data region, the power-law region, and the irreducible error region. In the small data region, performance is near random guessing. In the power-law region, improvement is stable. In the irreducible error region, performance hits a bottleneck.
 
 <div align="center">
-   <img src="/images/chapter9/chapter9-9-710f18.png" width="500"/>
+   <img src="/images/chapter9/chapter9-9-710f18.png" width="500" alt="Neural machine translation learning curve" />
    <p>Figure 9.4 Neural machine translation learning curve</p>
 </div>
 
 > Tatsu mentions this paper every time he teaches scaling laws: "Hestness et al. 2017 is the true origin of neural scaling, but they did not get the citations they deserved. This work was remarkably ahead of its time. They established scaling laws across multiple domains (MT, LM, Speech) and hypothesized the shape of scaling." The paper also showed incredible foresight. It already foreshadowed key concepts of the modern LLM era, such as "emergence," "compute scaling," and "performance-precision trade-offs."
 
 <div align="center">
-   <img src="/images/chapter9/chapter9-9-9-5-hestness2017-391646.webp" />
+   <img src="/images/chapter9/chapter9-9-9-5-hestness2017-391646.webp"  alt="Key concepts proposed by Hestness (2017)" />
    <p>Figure 9.5 Key concepts proposed by Hestness (2017)</p>
 </div>
 
@@ -84,14 +84,14 @@ When we scale dataset size or parameters, we always assume the other variable is
 OpenAI's [《Scaling Laws for Neural Language Models》](https://arxiv.org/abs/2001.08361) found one key result. **Language model performance has power-law relationships with compute (C), model parameters (N), and dataset size (D).**
 
 <div align="center">
-   <img src="/images/chapter9/chapter9-9-b805aa.png" />
+   <img src="/images/chapter9/chapter9-9-b805aa.png"  alt="Language modeling performance steadily improves as model scale, dataset size, and training compute increase" />
    <p>Figure 9.6 Language modeling performance steadily improves as model scale, dataset size, and training compute increase</p>
 </div>
 
 We typically assume training and test data follow the same distribution. But scaling laws still hold even when training and test data come from different sources. For example, train on Common Crawl and test on Wikipedia.
 
 <div align="center">
-   <img src="/images/chapter9/chapter9-9-1476a5.png" />
+   <img src="/images/chapter9/chapter9-9-1476a5.png"  alt="Scaling laws when training and test data come from different sources" />
    <p>Figure 9.7 Scaling laws when training and test data come from different sources</p>
 </div>
 
@@ -109,12 +109,12 @@ The learning curve has three phases:
 We mainly focus on the region from the power-law region to the irreducible error region. This region helps us determine the current state of our model. The model is either "data-starved" (Phase 2) or at the "ceiling" (Phase 3).
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-b29a46.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-b29a46.png" width="500" alt="Power-law relationship between data size and model error" />
     <p>Figure 9.9 Power-law relationship between data size and model error</p>
 </div>
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-df2a9e.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-df2a9e.png" width="500" alt="Neural machine translation learning curve" />
     <p>Figure 9.8 Neural machine translation learning curve</p>
 </div>
 
@@ -133,7 +133,7 @@ Suppose we have data points $x_1, ..., x_n$ from a normal distribution $N(\mu, \
 For neural networks, scaling exponents are much smaller: machine translation is -0.13, speech is -0.3, language models are -0.095. These values are much slower than the $1/n$ rate. Why?
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-10-35b02a.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-10-35b02a.webp" width="500" alt="Scaling exponents for three different tasks" />
     <p>Figure 9.10 Scaling exponents for three different tasks</p>
 </div>
 
@@ -160,7 +160,7 @@ In 3D or higher, the same logic holds. Only the exponent changes. In 2D, error i
 Taking log of the formula above (plotting on a log-log plot): $\log(Error) = -\frac{1}{d} \log(n)$. Let $y = \log(Error)$, $x = \log(n)$. This gives the line equation: $y = -\frac{1}{d}x + C$.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-11-scaling-laws-6555e4.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-11-scaling-laws-6555e4.png" width="500" alt="Relationship between dimension and scaling law slope" />
     <p>Figure 9.11 Relationship between dimension and scaling law slope</p>
 </div>
 
@@ -177,14 +177,14 @@ However, intrinsic dimension estimation methods are very unreliable. So this con
 OpenAI's scaling laws paper found one important fact. **Dataset composition affects only the offset (intercept), not the slope**. This result means you can run data selection experiments on much smaller models. You do not need to train at massive scale.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-12-9f937c.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-12-9f937c.png" width="500" alt="Data composition only affects the offset" />
     <p>Figure 9.12 Data composition only affects the offset</p>
 </div>
 
 Hashimoto (2021) in [Model Performance Scaling with Multiple Data Sources](https://proceedings.mlr.press/v139/hashimoto21a/hashimoto21a.pdf) studied how data composition affects scaling laws.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-13-c203b9.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-13-c203b9.png" width="500" alt="How data mixing ratios affect scaling laws" />
     <p>Figure 9.13 How data mixing ratios affect scaling laws</p>
 </div>
 
@@ -201,7 +201,7 @@ Summary:
 In practice, data is finite. What happens when we repeat the same data across multiple epochs?
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-14-f08248.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-14-f08248.png" width="500" alt="Effect of repeated data vs. new data on model performance" />
     <p>Figure 9.14 Effect of repeated data vs. new data on model performance</p>
 </div>
 
@@ -220,7 +220,7 @@ $$ D' = U_D + U_D R_D^* (1 - e^{\frac{-R_D}{R_D^*}}) $$
 $D'$ (Effective data) represents the effective data volume, which is how much knowledge the model feels it has learned. $U_D$ (Unique tokens) is the amount of unique data (original dataset size). $R_D$ (Repetition) is the number of repetitions (Epochs). The first term $U_D$ is the base data volume. The second term contains the $(1 - e^{-x})$ form, a classic **saturation function**. As repetition count $R_D$ increases, this term gradually approaches a constant ceiling. This result means the effective data volume $D'$ has a ceiling. It cannot grow without limit, no matter how many times you repeat.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-15-a1a048.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-15-a1a048.webp" width="500" alt="Data selection strategy at large scale" />
     <p>Figure 9.15 Data selection strategy at large scale</p>
 </div>
 
@@ -247,26 +247,26 @@ The key finding from this research: **data selection strategy must change with t
 Scaling laws also apply to model size. We can predict large-scale performance by comparing scaling curves of different architectures or hyperparameters at small scale.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-16-transformerlstm-1255ce.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-16-transformerlstm-1255ce.png" width="500" alt="Transformer vs. LSTM scaling comparison" />
     <p>Figure 9.16 Transformer vs. LSTM scaling comparison</p>
 </div>
 
 Transformer not only outperforms LSTM at the same parameter count, but its scaling curve slope is steeper. This result means the performance gap widens as model size increases.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-16-transformer-lstm-1e4ebf.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-16-transformer-lstm-1e4ebf.png" width="500" alt="Performance comparison of Transformer and LSTM at different parameter scales" />
     <p>Figure 9.16 Performance comparison of Transformer and LSTM at different parameter scales</p>
 </div>
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-17-flops-vs-b4c7ac.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-17-flops-vs-b4c7ac.webp" width="500" alt="Compute vs. Performance (FLOPs vs Performance) for different models and architectures" />
     <p>Figure 9.17 Compute vs. Performance (FLOPs vs Performance) for different models and architectures</p>
 </div>
 
 In [Scaling Laws vs Model Architectures: How does Inductive Bias Influence Scaling?](https://arxiv.org/pdf/2207.10551), researchers compared standard Transformers with various Transformer variants. The comparison uses negative log-perplexity.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-18-transformer-56670a.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-18-transformer-56670a.webp" width="500" alt="Relationship between compute and performance for Transformer and its variants" />
     <p>Figure 9.18 Relationship between compute and performance for Transformer and its variants</p>
 </div>
 
@@ -279,7 +279,7 @@ Green points represent standard Transformers. Red points represent specific vari
 The same method can compare optimizers. [Experiments show](https://arxiv.org/pdf/1712.00409) that on RHN (Recurrent Highway Nets), Adam typically has better scaling characteristics (lower curve) than SGD.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-19-78f8d7.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-19-78f8d7.png" width="500" alt="Optimizer comparison" />
     <p>Figure 9.19 Optimizer comparison</p>
 </div>
 
@@ -288,7 +288,7 @@ The same method can compare optimizers. [Experiments show](https://arxiv.org/pdf
 People generally believe that deeper layers bring significant improvement. But the [right figure](https://arxiv.org/pdf/2001.08361) shows that increasing from 1 to 2 layers brings enormous performance gains. Beyond a certain depth, gains from adding more layers diminish.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-20-layers-39d1c9.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-20-layers-39d1c9.png" width="500" alt="Effect of layer count on model performance" />
     <p>Figure 9.20 Effect of layer count on model performance</p>
 </div>
 
@@ -299,7 +299,7 @@ Notably, not all parameters produce the same scaling law. If embedding parameter
 In the figure below, the middle plot's x-axis is the width-to-depth ratio. It includes not only different model sizes but also different width/depth ratios. The curve shapes are similar across different x-axis positions. Performance is optimal between 10~100.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-21-49d75c.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-21-49d75c.png" width="500" alt="Effect of model width and depth on performance" />
     <p>Figure 9.21 Effect of model width and depth on performance</p>
 </div>
 
@@ -314,21 +314,21 @@ In the figure below, the middle plot's x-axis is the width-to-depth ratio. It in
 Noise scale: the expected gradient noise when randomly sampling within a batch.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-22-bd4674.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-22-bd4674.webp" width="500" alt="Batch size and critical value" />
     <p>Figure 9.22 Batch size and critical value</p>
 </div>
 
 When batch size is below the critical value, increasing batch size reduces gradient noise. Training speed then improves approximately linearly (Perfect Scaling). When batch size exceeds the critical value, returns diminish fast (Ineffective Scaling).
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-23-ccf702.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-23-ccf702.webp" width="500" alt="Critical batch size and model performance" />
     <p>Figure 9.23 Critical batch size and model performance</p>
 </div>
 
 As you try to reduce loss, you move left to right on the graph (x-axis: 10→6→4→3). The critical batch size increases, and the overall batch size becomes larger. So, **the smaller the target loss, the larger the overall batch size you can use**.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-24-6a3bec.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-24-6a3bec.png" width="500" alt="Choosing the optimal batch size" />
     <p>Figure 9.24 Choosing the optimal batch size</p>
 </div>
 
@@ -343,14 +343,14 @@ When we scale up models, how does the learning rate adjust? Typically, as the le
 [μP (Maximal Update Parametrization)](https://arxiv.org/pdf/2203.03466) (right figure) uses a special parameterization and initialization scheme (scale-aware initialization). This scheme can keep the optimal learning rate **stable** across different model scales. This result means you can find the optimal learning rate on a small model. Then you can apply it directly to train a trillion-parameter model without re-tuning.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-25-p-18ee14.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-25-p-18ee14.png" width="500" alt="Standard approach vs μP improvement" />
     <p>Figure 9.25 Standard approach vs μP improvement</p>
 </div>
 
 The [table](https://arxiv.org/pdf/2304.06875) below shows how to implement μP. The core idea is to adjust initialization and learning rate based on the model's width scaling factor $r$.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-26-p-0adb91.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-26-p-0adb91.png" width="500" alt="Different implementations of μP" />
     <p>Figure 9.26 Different implementations of μP</p>
 </div>
 
@@ -364,7 +364,7 @@ In summary, if we naively scale up, the optimal learning rate changes, which mak
 ### 9.3.4 Scaling Behaves Differently Across Downstream Tasks
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-27-scaling-6c1cc4.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-27-scaling-6c1cc4.png" width="500" alt="Scaling behaves differently across downstream tasks" />
     <p>Figure 9.27 Scaling behaves differently across downstream tasks</p>
 </div>
 
@@ -396,7 +396,7 @@ Under a fixed compute budget, do we train a larger model or use more data to tra
 To address this question scientifically, we need a formula. This formula considers both "data volume ($n$)" and "model size ($m$)." This is the **joint scaling law**. **Rosenfeld et al. (2020)** and **Kaplan et al. (2020)** almost simultaneously proposed the joint data-model scaling law:
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-fig-9-28-2.png" width="500"/>
+    <img src="/images/chapter9/chapter9-fig-9-28-2.png" width="500" alt="Joint scaling law forms" />
     <p>Figure 9.28 Joint scaling law forms</p>
 </div>
 
@@ -412,7 +412,7 @@ This result means that if your model is too small ($m$ very small), the middle t
 The figure below shows a training plan. It trains on green small data and small models, then extrapolates to red large data and large models:
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-29-3ebe94.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-29-3ebe94.webp" width="500" alt="Joint scaling of parameters, compute, and data" />
     <p>Figure 9.29 Joint scaling of parameters, compute, and data</p>
 </div>
 
@@ -423,8 +423,8 @@ The x-axis is parameter count. Color represents compute. Data volume is the thir
 This figure (from Kaplan et al. 2020/2021) shows the relationship between model size and performance under different compute budgets.
 
 <center class="half">
-    <img src="/images/chapter9/chapter9-9-9-30-2589dd.png" width="400"/>
-    <img src="/images/chapter9/chapter9-9-9-30-2-755678.png" width="400"/>
+    <img src="/images/chapter9/chapter9-9-9-30-2589dd.png" width="400" alt="Model size vs. performance under different compute budgets" />
+    <img src="/images/chapter9/chapter9-9-9-30-2-755678.png" width="400" alt="Model size vs. performance under different compute budgets" />
     <p>Figure 9.30 Model size vs. performance under different compute budgets</p>
 </center>
 
@@ -445,7 +445,7 @@ Previous models (like GPT-3) were generally "too large, under-trained." Chinchil
 This result means a 70B model (Chinchilla-70B) must be trained with roughly $70B \times 20 = 1.4T$ tokens. Its performance can then exceed a 175B model (GPT-3) trained on less data.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-31-kaplan-vs-chinchilla.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-31-kaplan-vs-chinchilla.png" width="500" alt="Kaplan vs Chinchilla" />
     <p>Figure 9.31 Kaplan vs Chinchilla</p>
 </div>
 
@@ -462,9 +462,9 @@ All three methods pointed to the same conclusion. The optimal scaling exponent f
 ### 9.4.3 Why Do Kaplan and Chinchilla Differ So Much?
 
 <center class="half">
-    <img src="/images/chapter9/chapter9-9-9-32-explanation1.png" width="400"/>
-    <img src="/images/chapter9/chapter9-9-9-32-explanation2.png" width="400"/>
-    <img src="/images/chapter9/chapter9-9-9-32-method3-error.webp" width="400"/>
+    <img src="/images/chapter9/chapter9-9-9-32-explanation1.png" width="400" alt="Explanations for the large Kaplan-Chinchilla difference" />
+    <img src="/images/chapter9/chapter9-9-9-32-explanation2.png" width="400" alt="Explanations for the large Kaplan-Chinchilla difference" />
+    <img src="/images/chapter9/chapter9-9-9-32-method3-error.webp" width="400" alt="Explanations for the large Kaplan-Chinchilla difference" />
     <p>Figure 9.32 Explanations for the large Kaplan-Chinchilla difference</p>
 </center>
 
@@ -502,8 +502,8 @@ This trend indicates that the industry is willing to invest more compute resourc
 Previously, people mainly studied scaling laws on autoregressive models (like GPT-style LLMs). [Likelihood-Based Diffusion Language Models](https://arxiv.org/pdf/2305.18619) studied the validation of scaling laws on Diffusion Models. The main finding is that diffusion models also follow the same scaling laws.
 
 <center class="half">
-    <img src="/images/chapter9/chapter9-9-9-33-1-a4cf44.png" width="400"/>
-    <img src="/images/chapter9/chapter9-9-9-33-2-680895.png" width="200"/>
+    <img src="/images/chapter9/chapter9-9-9-33-1-a4cf44.png" width="400" alt="Scaling laws for diffusion models" />
+    <img src="/images/chapter9/chapter9-9-9-33-2-680895.png" width="200" alt="Scaling laws for diffusion models" />
     <p>Figure 9.33 Scaling laws for diffusion models</p>
 </center>
 
@@ -520,7 +520,7 @@ As LLMs enter the production era, the industry has become increasingly cautious.
 - Models using muP exhibit **more stable** scaling behavior
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-34-mp-19b69e.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-34-mp-19b69e.png" width="500" alt="muP demonstrates more stable scaling laws" />
     <p>Figure 9.34 muP demonstrates more stable scaling laws</p>
 </div>
 
@@ -529,14 +529,14 @@ As LLMs enter the production era, the industry has become increasingly cautious.
 Researchers first trained a small model (10M parameters) using muP scaling laws. Then they transferred these hyperparameters to larger Cerebras-GPT models.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-35-mp-e8d4db.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-35-mp-e8d4db.png" width="500" alt="muP demonstrates more predictable scaling laws" />
     <p>Figure 9.35 muP demonstrates more predictable scaling laws</p>
 </div>
 
 The paper's appendix also provides detailed implementation comparisons between Standard Parameterization (SP) and muP:
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-36-spmp-c1342b.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-36-spmp-c1342b.webp" width="500" alt="Detailed implementation comparison of SP and muP" />
     <p>Figure 9.36 Detailed implementation comparison of SP and muP</p>
 </div>
 
@@ -545,7 +545,7 @@ The figure shows how the Cerebras team found optimal hyperparameters for their �
 Random hyperparameter search on three key hyperparameters using a 40M parameter small model:
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-37-5b32d1.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-37-5b32d1.png" width="500" alt="Random hyperparameter search on three key hyperparameters using a small model" />
     <p>Figure 9.37 Random hyperparameter search on three key hyperparameters using a small model</p>
 </div>
 
@@ -560,14 +560,14 @@ MiniCPM is a series of LLMs launched by ModelBest, a startup spun out of Tsinghu
 When they launched the MiniCPM model in 2024, it ranked among the top tier of open-source models. It beat many 7B-scale models with a smaller 2B model.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-38-minicpmsota-ca0b2d.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-38-minicpmsota-ca0b2d.webp" width="500" alt="MiniCPM performance comparison with other SOTA models" />
     <p>Figure 9.38 MiniCPM performance comparison with other SOTA models</p>
 </div>
 
 #### MiniCPM Also Uses muP for Stable Scaling
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-39-mup-a92790.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-39-mup-a92790.png" width="500" alt="Stable scaling with muP" />
     <p>Figure 9.39 Stable scaling with muP</p>
 </div>
 
@@ -585,7 +585,7 @@ The MiniCPM project's model scaling strategy during "Model Wind Tunnel Experimen
 - Scale up overall model size. Gradually build models from 9M to 500M parameters by increasing N(B) (non-embedding parameters), d_m, L, etc.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-40-4bb4da.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-40-4bb4da.png" width="500" alt="Model and training configurations in scaling curves" />
     <p>Figure 9.40 Model and training configurations in scaling curves</p>
 </div>
 
@@ -598,7 +598,7 @@ They did not run separate grid searches for each large model. Instead, they anal
 The figure shows training loss for three different-scale models (9M, 30M, 170M params). The models run under different data volumes and batch size combinations.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-41-b20e75.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-41-b20e75.webp" width="500" alt="Training loss curves for three different-scale models using different batch sizes" />
     <p>Figure 9.41 Training loss curves for three different-scale models using different batch sizes</p>
 </div>
 
@@ -611,7 +611,7 @@ Then, connecting these three lines, we find they connect well in log space as a 
 $$ bs = \frac{1.21 \times 10^9}{L^{6.24}} $$
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-42-932a03.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-42-932a03.png" width="500" alt="Connecting optimal batch sizes" />
     <p>Figure 9.42 Connecting optimal batch sizes</p>
 </div>
 
@@ -622,7 +622,7 @@ Larger batch sizes are needed to achieve lower loss (better performance).
 According to muP theory, the optimal learning rate must remain stable when model scale expands. Does this theory hold in practice?
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-43-minicpmmp-73179e.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-43-minicpmmp-73179e.png" width="500" alt="MiniCPM maintains learning rate stability using muP" />
     <p>Figure 9.43 MiniCPM maintains learning rate stability using muP</p>
 </div>
 
@@ -635,14 +635,14 @@ To fit a scaling law precisely, you must train each model size and data volume c
 To solve the early-stopping problem in Chinchilla analysis, the team introduced WSD (Warmup-Stable-Decay) learning rate scheduling.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-44-24a223.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-44-24a223.png" width="500" alt="Learning rate strategy comparison" />
     <p>Figure 9.44 Learning rate strategy comparison</p>
 </div>
 
 WSD has three phases: Warmup, Stable, and Decay. The two WSD curves in the figure (WSD(40N,4N) and WSD(80N,8N)) share the same stable training phase. This result means you can start from any intermediate checkpoint after a long stable phase of training. For example, start at 40N steps from an 80N-step run. Then you perform only a short decay (for example, 4N steps) to obtain an excellently performing model. This method allows you to approximate training results under different data volumes. You use a single complete training run and perform decay at different points in the stable phase. It greatly reduces the computational cost of Chinchilla-style analysis.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-45-wsd-eea615.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-45-wsd-eea615.png" width="500" alt="Model training loss suddenly drops during WSD's decay phase" />
     <p>Figure 9.45 Model training loss suddenly drops during WSD's decay phase</p>
 </div>
 
@@ -655,7 +655,7 @@ They combined WSD and multi-scale training. Then they used Chinchilla Method 1 (
 Gadre et al., in [Language models scale reliably with over-training and on downstream tasks](https://arxiv.org/abs/2403.08540), proposed a fitting-curve-based method. The method estimates Chinchilla curves.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-46-2ba04d.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-46-2ba04d.png" width="500" alt="Validation loss vs. compute relationship" />
     <p>Figure 9.46 Validation loss vs. compute relationship</p>
 </div>
 
@@ -692,7 +692,7 @@ The MiniCPM team chose two methods for analysis: "lower envelope" and "joint fit
 "Lower envelope" means that for each fixed compute budget, you select the lowest loss achievable across all different-scale models. The curve connecting these lowest-loss points is the "lower envelope." The figure below shows three different tasks. The tasks are Code, English Wikihow, and Chinese Wikihow.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-47-wsd-aa70ee.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-47-wsd-aa70ee.png" width="500" alt="Results of scaling experiments using WSD on three tasks" />
     <p>Figure 9.47 Results of scaling experiments using WSD on three tasks</p>
 </div>
 
@@ -701,7 +701,7 @@ Different colors represent different models. Their results indicate that the dim
 "Joint fit" means treating model size N and data volume D as two independent variables. You perform a single global fit across all experimental data points. This single pass gives a unified scaling law formula.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-48-wsdfit-92e6a6.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-48-wsdfit-92e6a6.webp" width="500" alt="Fit results of scaling experiments using WSD on three tasks" />
     <p>Figure 9.48 Fit results of scaling experiments using WSD on three tasks</p>
 </div>
 
@@ -718,7 +718,7 @@ This finding came from efficient experiments using the WSD scheduler. The team t
 The figure contains 12 sub-plots. They correspond to different model sizes (from 0.031B to 2.0B) and different downstream tasks (Code, English (Wikihow)).
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-49-wsd-6688ee.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-49-wsd-6688ee.webp" width="500" alt="Scaling curves using WSD across different model scales and downstream tasks" />
     <p>Figure 9.49 Scaling curves using WSD across different model scales and downstream tasks</p>
 </div>
 
@@ -729,14 +729,14 @@ This result proves the reliability of their method. Their efficient experiments 
 As DeepSeek's foundational model opening work, [DeepSeek LLM: Scaling Open-Source Language Models with Longtermism](https://arxiv.org/abs/2401.02954), officially open-sourced DeepSeek-V1. Although V1's performance wasn't as dazzling as V3, at the time it achieved parity with LLaMA 2 at equivalent scale.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-50-deepseeksota-a05a2e.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-50-deepseeksota-a05a2e.webp" width="500" alt="DeepSeek performance comparison with other SOTA models" />
     <p>Figure 9.50 DeepSeek performance comparison with other SOTA models</p>
 </div>
 
 In scaling strategy, DeepSeek represents another pragmatic technical approach. They did not use muP, but chose to fit scaling laws directly to guide hyperparameter selection.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-51-5c73c3.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-51-5c73c3.webp" width="500" alt="Batch size and learning rate combinations under a given budget" />
     <p>Figure 9.51 Batch size and learning rate combinations under a given budget</p>
 </div>
 
@@ -745,7 +745,7 @@ This figure aims to study one question empirically. Which batch size and learnin
 This figure shows how two values change with different compute budgets (Non-Embedding Training FLOPs). The values are DeepSeek LLM's optimal batch size and optimal learning rate.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-52-70f592.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-52-70f592.png" width="500" alt="Trends of optimal batch size and optimal learning rate under different compute budgets" />
     <p>Figure 9.52 Trends of optimal batch size and optimal learning rate under different compute budgets</p>
 </div>
 
@@ -754,14 +754,14 @@ This figure shows how two values change with different compute budgets (Non-Embe
 We can see the batch size fitting curve shows a very good linear relationship. But the learning rate fitting curve does not appear perfectly linear, and data points cluster. The paper describes this as "near-optimal hyperparameters exist in a broad region." The author personally considers this "broad region" as an acknowledgment from ideal to reality. It is also a "concession" to reality, and it accepts real-world non-perfection.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-53-6ed077.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-53-6ed077.webp" width="500" alt="Effect of different learning rate schedulers on training loss" />
     <p>Figure 9.53 Effect of different learning rate schedulers on training loss</p>
 </div>
 
 Figure (a): The two schedulers show slightly different loss decline trends during training. But ultimately, after processing 100B tokens, their training losses are very close. This result indicates that multi-step learning rate schedulers give almost the same final model performance as cosine schedulers. But an important reason for choosing multi-step schedulers is "continual training." This term means continuing training on an existing model. This approach reuses the first phase's training results. Meanwhile, they also showed (Figure b) that different phase ratio choices have limited impact on final performance in multi-step schedulers.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-54-scaling-law-ddd3d6.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-54-scaling-law-ddd3d6.png" width="500" alt="Scaling law between compute budget, model scale, and data scale" />
     <p>Figure 9.54 Scaling law between compute budget, model scale, and data scale</p>
 </div>
 
@@ -776,7 +776,7 @@ Figure (b) reveals the optimal growth path for model scale. The study found that
 Figure (c) reveals the optimal growth path for data scale. The study found that optimal data scale $D_{opt}$ also has a power-law relationship with compute budget C: $D_{opt} \propto C^b$. Here b is the data scaling exponent. This result means that the data volume needed for model training must also increase as compute resources increase.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-55-deepseek-275044.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-55-deepseek-275044.png" width="500" alt="DeepSeek's validation set performance under different training compute budgets" />
     <p>Figure 9.55 DeepSeek's validation set performance under different training compute budgets</p>
 </div>
 
@@ -789,14 +789,14 @@ This figure shows DeepSeek LLM's validation set performance under different trai
 The chart below powerfully demonstrates the [Llama 3](https://arxiv.org/abs/2407.21783) team's success in applying scaling laws to model development.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-56-llama3isoflopsscaling-law-7bc980.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-56-llama3isoflopsscaling-law-7bc980.png" width="500" alt="Llama 3's IsoFLOPs Scaling Law curves" />
     <p>Figure 9.56 Llama 3's IsoFLOPs Scaling Law curves</p>
 </div>
 
 This figure shows how the Llama 3 team used scaling laws ((39:1 ratio)) to guide pretraining. The method achieves optimal model performance under different compute budgets.
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-57-arc-challengescaling-law-b96b21.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-57-arc-challengescaling-law-b96b21.png" width="500" alt="Scaling law prediction for ARC-Challenge" />
     <p>Figure 9.57 Scaling law prediction for ARC-Challenge</p>
 </div>
 
@@ -805,7 +805,7 @@ This figure shows how the Llama 3 team used scaling laws. The team predicted the
 #### Hunyuan-1 (2024) Large Scaling Laws
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-58-hunyuanscaling-law-e7e011.png" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-58-hunyuanscaling-law-e7e011.png" width="500" alt="Hunyuan MoE model Scaling Law" />
     <p>Figure 9.58 Hunyuan MoE model Scaling Law</p>
 </div>
 
@@ -814,7 +814,7 @@ This figure shows important findings about **Mixture of Experts (MoE)** model sc
 #### MiniMax-01 (2025)
 
 <div align="center">
-    <img src="/images/chapter9/chapter9-9-9-59-minmax-scaling-laws.webp" width="500"/>
+    <img src="/images/chapter9/chapter9-9-9-59-minmax-scaling-laws.webp" width="500" alt="MiniMax Scaling Laws" />
     <p>Figure 9.59 MiniMax Scaling Laws</p>
 </div>
 

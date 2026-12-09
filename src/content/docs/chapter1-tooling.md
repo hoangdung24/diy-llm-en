@@ -127,7 +127,7 @@ artifact_dir = artifact.download()
 
 ## 6. Common problems
 
-#### Q1: Initialization times out?
+### Q1: Initialization times out?
 
 ```python
 wandb.errors.CommError: Run initialization has timed out...
@@ -139,13 +139,13 @@ wandb.errors.CommError: Run initialization has timed out...
 wandb.init(settings=wandb.Settings(init_timeout=120), mode="offline")
 ```
 
-#### Q2: Can I disable W&B, for example during debugging?
+### Q2: Can I disable W&B, for example during debugging?
 
 ```python
 wandb.init(mode="disabled")  # fully silent, no side effects
 ```
 
-#### Q3: I logged in to PyCharm but W&B still does not show the training run. How do I fix this?
+### Q3: I logged in to PyCharm but W&B still does not show the training run. How do I fix this?
 
 **Cause**: the PyCharm run environment and the terminal that ran `wandb login` are separate.
 The login state in the terminal does not reach code that runs inside PyCharm. So the script

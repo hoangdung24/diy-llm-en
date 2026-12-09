@@ -224,7 +224,7 @@ This idea laid the foundation for later representation learning and distributed 
 
 In the Transformer architecture, we can understand the concrete implementation of this mechanism more clearly from the research of [Mor Geva et al. (2021)](https://aclanthology.org/2021.emnlp-main.446/) on the feed-forward network (FFN).
 
-![9](https://github.com/user-attachments/assets/aad2802b-6f4f-4c47-9693-bfae6f091d68)
+![Diagram treating feed-forward network neurons as a key-value memory structure, with input prefixes that activate each neuron.](https://github.com/user-attachments/assets/aad2802b-6f4f-4c47-9693-bfae6f091d68)
 
 The researchers treat the neurons in the FFN layer as a kind of **"key-value memory structure"**. They find the input prefixes that strongly activate each neuron and annotate them semantically by hand. In this way, they analyzed the language patterns captured by neurons at different layers. The experimental results show:
 
