@@ -42,6 +42,8 @@ function stripNonProse(text) {
 	out = out.replace(/\$\$[\s\S]*?\$\$/g, ' ');
 	out = out.replace(/\$[^$\n]*\$/g, ' ');
 	out = out.replace(/<[^>]+>/g, ' ');
+	// HTML entities are payload, not prose.
+	out = out.replace(/&(?:emsp|ensp|nbsp|amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);/gi, ' ');
 	// Markdown link and image targets, and bare URLs, are payload.
 	out = out.replace(/\]\(([^)]+)\)/g, '] ');
 	out = out.replace(/https?:\/\/\S+/g, ' ');
