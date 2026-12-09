@@ -75,7 +75,10 @@ function splitSentences(prose) {
 }
 
 function isProcedural(block) {
-	return /^\s*(?:\d+\.|[-*]\s|\|)/m.test(block) && /^\s*(\d+\.|[-*])/m.test(block);
+	// Procedural only when most sentences are numbered or bulleted steps.
+	const lines = block.split('\n').filter((l) => l.trim());
+	const stepLines = lines.filter((l) => /^\s*(?:\d+\.|[-*+]\s)/.test(l));
+	return lines.length > 0 && stepLines.length / lines.length > 0.5;
 }
 
 function analyseFile(file) {
