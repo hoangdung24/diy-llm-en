@@ -8,62 +8,62 @@ description: "Quality filters, MinHash deduplication, PII removal, data mixing, 
    <p>Figure 11.1 Data Engineering and LLM Training</p>
 </div>
 
-In previous chapters, we discussed how to train stronger models through architecture design, optimization methods, tokenization, and scaling — assuming the training data was already given. From this chapter onward, we turn to a more fundamental question: what data should language models actually be trained on? Real-world LLM development shows that **data is often more critical than model structure itself** — mainstream foundation models almost always openly publish their complete architecture and training processes, yet remain highly vague about the specific composition of training data. This precisely indicates that data is the hardest to replicate and the most competitively valuable part. Even after self-supervised learning became mainstream, data engineering贯穿 the entire training process — how data is collected, cleaned, filtered, and combined directly determines what the model can and cannot learn. Due to data's明显的 long-tail characteristics, the model's capability boundaries in the real world are ultimately defined by the coverage scope of training data.
+In previous chapters, we discussed how to train stronger models through architecture design, optimization methods, tokenization, and scaling. We assumed that the training data was already given. From this chapter onward, we turn to a more fundamental question: what data must language models be trained on? Real-world LLM development shows that data is often more critical than the model structure itself. Mainstream foundation models almost always publish their complete architecture and training processes. Yet they stay highly vague about the specific composition of training data. This shows that data is the hardest part to replicate and the most competitively valuable part. Even after self-supervised learning became mainstream, data engineering runs through the entire training process. How data is collected, cleaned, filtered, and combined directly determines what the model can and cannot learn. Data has a clear long-tail shape. The model's capability boundaries in the real world are ultimately defined by the coverage scope of the training data.
 
-> The long-tail nature of data means common samples appear very frequently in training data, while specialized domain or rare scenario data appears few times per individual category. However, since the number of such rare sample types is extremely large, they collectively determine the coverage scope and generalization boundaries of LLM capabilities.
+> The long-tail nature of data means common samples appear very often in training data. Specialized domain data or rare scenario data appears only a few times per category. However, the number of such rare sample types is extremely large. Together they define the coverage scope and generalization boundaries of LLM capabilities.
 
 ## 11.1 Data Acquisition
 
-Whether **Llama 3** or **DeepSeek**, they not only open-source weights but even disclose architectural details — **yet they remain completely silent on data**. Beyond trade secrets and legal risks, this is because **data cleaning and formulation** are the true core of modern LLMs.
+**Llama 3** and **DeepSeek** open-source their weights and share architectural details. Yet they stay silent on data. Beyond trade secrets and legal risks, another reason applies. Data cleaning and data formulation are the core of modern LLMs.
 
-To understand data's role in LLMs, we need to grasp the overall lifecycle of large model training. Unlike the early paradigm of "end-to-end one-shot training," the construction process of modern LLMs exhibits明显的 phased characteristics. Generally, the training pipeline can be divided into three interconnected stages with distinct objectives: `Pre-training`, `Mid-training`, and `Post-training`. Different stages have significantly different requirements for data type, scale, and quality, collectively determining the model's general capability, domain adaptability, and最终 usability.
+To understand the role of data in LLMs, we need to grasp the overall lifecycle of large model training. The early paradigm used end-to-end one-shot training. Modern LLM construction shows a clearly phased character. In general, the training pipeline divides into three connected stages with distinct goals: `Pre-training`, `Mid-training`, and `Post-training`. Different stages have very different requirements for data type, scale, and quality. Together they define the model's general capability, domain adaptability, and final usability.
 
-- **Pre-training**: Data mainly from large-scale raw corpora — web crawl data (Common Crawl), books, and Wikipedia — typically at the **trillion-token scale (~3T–15T)**. The core goal of this stage is for the model to systematically learn natural language statistical规律, grammatical structures, and broad world knowledge, establishing foundational general language modeling capability. This tutorial will focus primarily on this stage.
+- **Pre-training**: Data comes mainly from large-scale raw corpora. Examples are web crawl data (Common Crawl), books, and Wikipedia. The scale is typically the **trillion-token scale (~3T–15T)**. The core goal of this stage is for the model to learn natural language patterns, grammar, and broad world knowledge. This builds the foundational general language modeling capability. This tutorial focuses primarily on this stage.
 
-- **Mid-training**: Data from rigorously filtered high-quality text, especially emphasizing **STEM data** (math, code) and **long-context documents**, typically at the **10B–100B token scale**. This stage主要用于定向强化 the model's capabilities in reasoning, math, code generation, and long-text understanding while maintaining general ability, serving as a bridge connecting pre-training and subsequent alignment training.
+- **Mid-training**: Data comes from rigorously filtered high-quality text. It especially emphasizes **STEM data** (math, code) and **long-context documents**. The scale is typically the **10B–100B token scale**. This stage mainly strengthens the model's capabilities in reasoning, math, code generation, and long-text understanding, while keeping general ability. It acts as a bridge that connects pre-training and later alignment training.
 
-- **Post-training**: Data primarily **human-constructed or annotated**, including instruction data (SFT), multi-turn dialogue data, and human preference feedback data (RLHF). The goal of this stage is not to expand knowledge scale but to guide the model to learn to follow instructions, engage in safe and helpful interactions, and align behaviorally with human values and usage expectations.
+- **Post-training**: Data is primarily **human-constructed or human-annotated**. It includes instruction data (SFT), multi-turn dialogue data, and human preference feedback data (RLHF). The goal of this stage is not to expand the knowledge scale. It guides the model to follow instructions. It also teaches safe and helpful interactions and behavior that matches human values and usage expectations.
 
 ### 11.1.1 Training Data
 
-Today's widely adopted data and training standards did not emerge from thin air but gradually evolved through long-term practice and continuous trial-and-error.
+Today's widely adopted data and training standards did not emerge from thin air. They evolved gradually through long-term practice and continuous trial and error.
 
 **1. BERT**
 
-BERT's pre-training was not simply about "piling up data volume" but had明确的 data structure assumptions. Its training corpus came from BooksCorpus (~800M words) and English Wikipedia (~2.5B words), both sharing the characteristic of **containing大量 long, continuous, naturally-formed document-level text**. In Wikipedia, only正文段落 were used, deliberately excluding structured content like lists, tables, and headers to avoid interfering with the natural contextual flow of language. This choice directly served BERT's core objective — learning cross-sentence and even cross-paragraph semantic dependency relationships.
+BERT's pre-training was not only about piling up data volume. It had clear data structure assumptions. Its training corpus came from BooksCorpus (~800M words) and English Wikipedia (~2.5B words). Both share the trait of **containing many long, continuous, naturally-formed document-level passages of text**. In Wikipedia, the authors used only body paragraphs. They deliberately excluded structured content like lists, tables, and headers. This avoids interfering with the natural contextual flow of language. This choice directly served BERT's core objective: learning cross-sentence and even cross-paragraph semantic dependency relationships.
 
->Why did BERT's pre-training emphasize using document-level corpora rather than corpora composed of randomly shuffled sentence-level independent samples?
+>Why did BERT's pre-training emphasize document-level corpora rather than corpora made of randomly shuffled sentence-level independent samples?
 >
->In contrast, corpora like the Billion Word Benchmark that randomly shuffle sentence-level independent samples, although massive in scale, cannot满足 BERT's bidirectional Transformer needs — document-level text is needed to fully leverage contextual information. Short sentences or shuffled sentences would weaken the model's ability to learn cross-sentence dependencies and semantic representations.
+>Corpora like the Billion Word Benchmark shuffle sentence-level independent samples at random. They are massive in scale, but they cannot meet BERT's bidirectional Transformer needs. Document-level text is needed to use contextual information fully. Short sentences or shuffled sentences weaken the model's ability to learn cross-sentence dependencies and semantic representations.
 
 **2. GPT-2: "Mining Gold" from Web Pages**
 
-Early language model training mostly relied on **single, high-quality but limited-scale corpora**, such as books and Wikipedia. Although web data has broad coverage, severe noise makes direct use harmful to model performance. To address this, OpenAI proposed a clever **heuristic data filtering method**:
+Early language model training mostly relied on **single, high-quality but limited-scale corpora**, such as books and Wikipedia. Web data has broad coverage, but severe noise makes direct use harmful to model performance. To address this, OpenAI proposed a clever **heuristic data filtering method**:
 
-- WebText dataset construction: Not directly crawling the entire web, but curating external links from the **Reddit** community.
-- Filtering criterion: Only including pages from links appearing in posts with at least **3 upvotes**.
-- Design logic: If at least 3 users considered the link valuable, the webpage was deemed to have a certain level of credibility, thus effectively eliminating大量垃圾 ads and low-quality content.
+- WebText dataset construction: The team did not crawl the entire web directly. They curated external links from the **Reddit** community.
+- Filtering criterion: They included only pages from links that appear in posts with at least **3 upvotes**.
+- Design logic: If at least 3 users found the link valuable, the webpage had a certain level of credibility. This effectively removed a large amount of junk ads and low-quality content.
 
->This strategy effectively improved data quality while maintaining web data scale, laying early empirical foundations for large-scale language model training.
+>This strategy improved data quality while keeping web data scale. It laid early empirical foundations for large-scale language model training.
 
 **3. GPT-3: Scale and Diversity**
 
-As model scale continuously expanded, single data sources could no longer meet training demands. GPT-3 introduced **larger-scale, more complex data strategies**:
+As model scale kept expanding, single data sources no longer met training demands. GPT-3 introduced **larger-scale, more complex data strategies**:
 
-- **Introduction of Common Crawl**: Common Crawl crawls web pages across the entire internet, providing massive raw text for language models. Although coverage is broad, it contains大量 noise.
+- **Introduction of Common Crawl**: Common Crawl crawls web pages across the entire internet. It provides massive raw text for language models. The coverage is broad, but it contains a large amount of noise.
 
-- **GPT-3's Quality Control Strategy**: To extract high-value corpora from庞大的 web crawl data, OpenAI performed systematic **data cleaning and preprocessing** on raw text:
+- **GPT-3's Quality Control Strategy**: To extract high-value corpora from vast web crawl data, OpenAI performed systematic **data cleaning and preprocessing**:
   - **Deduplication**: Remove duplicate content to prevent the model from over-memorizing single texts.
   - **HTML tag removal**: Strip web markup, ad scripts, and other non-text information.
   - **Non-text content cleaning**: Remove garbled text, low-quality text, or non-natural-language data.
 
->This processing strategy effectively improved corpus quality while **maintaining massive data scale**, reducing noise interference with model training, and laying the foundation for GPT-3's high performance and strong generalization capability.
+>This processing strategy improved corpus quality while **keeping massive data scale**. It reduced noise interference with model training, and it laid the foundation for GPT-3's high performance and strong generalization capability.
 
-- **The Pile Open-Source Diverse Corpus**: The EleutherAI community proposed The Pile, further enhancing training data diversity:
-  - Data covers 22 high-quality domains, including ArXiv research papers, GitHub code, StackExchange Q&A, technical mailing list data, etc.
-  - This approach not only retained the scale advantage of web text but also supplemented academic, professional, and conversational text, thereby improving the model's adaptability to different tasks and domains.
+- **The Pile Open-Source Diverse Corpus**: The EleutherAI community proposed The Pile. It further enhances training data diversity:
+  - Data covers 22 high-quality domains, including ArXiv research papers, GitHub code, StackExchange Q&A, and technical mailing list data.
+  - This approach kept the scale advantage of web text. It also added academic, professional, and conversational text. This improves the model's adaptability to different tasks and domains.
 
->GPT-3's experience demonstrates that单纯 pursuing data scale is insufficient for training high-performance models; **quality control and diversity coverage** are equally critical — an important启示 for modern LLM data strategy design.
+>GPT-3's experience shows that data scale alone is not sufficient for training high-performance models. **Quality control and diversity coverage** are equally critical. This is an important lesson for modern LLM data strategy design.
 
 **4. Recent LLM Training Data Sources**
 
@@ -74,14 +74,14 @@ As model scale continuously expanded, single data sources could no longer meet t
    <p>Figure 11.2 Pre-training Data Sources</p>
 </div>
 
-**1) Pre-training Stage**: Contains大量 general text. The purpose of this stage is to建立 the model's general language understanding and foundational knowledge capabilities.
+**1) Pre-training Stage**: Contains a large amount of general text. The purpose of this stage is to build the model's general language understanding and foundational knowledge capabilities.
   - **Data proportion**: Accounts for **90%–95%** of total training compute.
   - **Data composition**: Approximately **3.9 trillion tokens**, with over 95% from web text.
-    - **DCLM-Baseline**: Provides foundational web text, accounting for the majority.
-    - **StarCoder**: Provides high-quality code data, excluding low-star projects and non-text files.
-    - **Other sources**: Including academic papers, arXiv (STEM papers), OpenWebMath and Algebraic Stack (math and proofs), Wikipedia (encyclopedic knowledge).
+    - **DCLM-Baseline**: Provides foundational web text, and accounts for the majority.
+    - **StarCoder**: Provides high-quality code data, and excludes low-star projects and non-text files.
+    - **Other sources**: Including academic papers, arXiv (STEM papers), OpenWebMath and Algebraic Stack (math and proofs), and Wikipedia (encyclopedic knowledge).
 
-**2) Mid-training Stage**: Data proportion is **5%–10%** of total training compute. **Data composition**: injecting specific domain knowledge and reinforcing math capability. The purpose is to improve the model's reasoning, math, and professional capabilities in specific domains.
+**2) Mid-training Stage**: Data proportion is **5%–10%** of total training compute. **Data composition**: injects specific domain knowledge and reinforces math capability. The purpose is to improve the model's reasoning, math, and professional capabilities in specific domains.
 
 <div align="center">
 <img width="730" height="720" alt="Mid-training data sources" src="/images/chapter11/chapter11-att-87e2d131-71b1-4512-8159-e34ca5e2d401.png" />
@@ -90,7 +90,7 @@ As model scale continuously expanded, single data sources could no longer meet t
 
   - **High-quality web**: Top 7% scoring data filtered from DCLM, plus content with high FineWeb metrics.
   - **Curriculum data**: Including FLAN instruction data, Stack Exchange Q&A data, academic papers, and Wikipedia.
-  - **Math enhancement**: Approximately 10.7B tokens, including TuluMath (synthetic math problems), TinyGSM-MIND (synthetic math dialogues), MathCoder2 (synthetic books).
+  - **Math enhancement**: Approximately 10.7B tokens, including TuluMath (synthetic math problems), TinyGSM-MIND (synthetic math dialogues), and MathCoder2 (synthetic books).
 
 **3) Post-training Stage**
 
@@ -99,57 +99,57 @@ As model scale continuously expanded, single data sources could no longer meet t
    <p>Figure 11.4 Post-training Data Sources</p>
 </div>
 
-The goal of this stage is to improve OLMo 2's performance in real interaction scenarios, focusing on instruction-following capability, human preference alignment capability, and stability and correctness on high-reliability tasks like mathematical reasoning. It adopted a multi-strategy alignment training pipeline under the **Tülu 3 framework**: First, through SFT (Supervised Fine-Tuning), using大规模 synthetic instruction data (~866K entries) generated via the PersonaHub method, mixed with real conversation data like WildChat, enabling the model to learn规范 responding to various instructions. Next, through DPO (Direct Preference Optimization), sampling candidate responses from 20 different model families, with GPT-4o performing preference evaluation to build the UltraFeedback preference dataset, aligning model outputs with human preferences. Finally, through RLVR (Reinforcement Learning with Verifiable Rewards), performing reinforcement training on tasks with objectively correct answers like math using datasets such as GSM8K and MATH, thereby significantly improving the reliability of model reasoning results.
+The goal of this stage is to improve OLMo 2's performance in real interaction scenarios. It focuses on instruction-following capability, human preference alignment capability, and stability and correctness on high-reliability tasks like mathematical reasoning. The team adopted a multi-strategy alignment training pipeline under the **Tülu 3 framework**. First, through SFT (Supervised Fine-Tuning), the team used large-scale synthetic instruction data (~866K entries) generated via the PersonaHub method. They mixed it with real conversation data like WildChat. This lets the model learn to respond to various instructions in a standard way. Next, through DPO (Direct Preference Optimization), the team sampled candidate responses from 20 different model families. GPT-4o performed preference evaluation to build the UltraFeedback preference dataset. This aligns model outputs with human preferences. Finally, through RLVR (Reinforcement Learning with Verifiable Rewards), the team performed reinforcement training on math tasks with objectively correct answers. They used datasets such as GSM8K and MATH. This significantly improves the reliability of model reasoning results.
 
 - **Qwen-3 Training Dataset**
 
-**1) Pre-training Stage**: In this stage, Qwen-3's large-scale pre-training corpus mainly consists of general web text and multilingual content, reaching approximately **36 trillion tokens** — almost double Qwen2.5 — covering **119 languages and dialects**. To build a high-quality and diverse foundational corpus, the team not only collected internet text but also extracted structured text from大量 PDF documents. The extraction process used fine-tuned **Qwen2.5-VL**, a vision-language model, to recognize embedded text in PDFs, then cleaned and quality-improved the text using the Qwen2.5 base model to obtain high-quality training `tokens`. The core goal of this stage is to enable the model to建立 **solid general language capability and world knowledge foundations**.
+**1) Pre-training Stage**: In this stage, the Qwen-3 large-scale pre-training corpus mainly consists of general web text and multilingual content. It reaches approximately **36 trillion tokens**, almost double Qwen2.5, and covers **119 languages and dialects**. To build a high-quality and diverse foundational corpus, the team collected internet text. They also extracted structured text from many PDF documents. The extraction process used fine-tuned **Qwen2.5-VL**, a vision-language model, to recognize embedded text in PDFs. The team then cleaned the text and improved its quality with the Qwen2.5 base model to obtain high-quality training `tokens`. The core goal of this stage is for the model to build **solid general language capability and world knowledge foundations**.
 
-**2) Mid-training Stage**: The focus of the second stage shifts to **high-quality knowledge-intensive content**, significantly increasing the proportion of STEM, logical reasoning, and programming data. In this stage, beyond introducing curated real corpora, **domain-specific expert models** are used to synthesize training data:
-  - Using `Qwen2.5-Math` to generate math problems and解析 corpora;
-  - Using `Qwen2.5-Coder` to generate code examples and program corpora;
-  - Also potentially generating rich content like textbook-style text, Q&A pairs, etc.
-  The second stage additionally supplements approximately 5 trillion high-quality tokens to enhance the model's professional reasoning and problem-solving capabilities.
+**2) Mid-training Stage**: The focus of the second stage shifts to **high-quality knowledge-intensive content**. It significantly increases the proportion of STEM, logical reasoning, and programming data. In this stage, beyond introducing curated real corpora, **domain-specific expert models** synthesize training data:
+  - Using `Qwen2.5-Math` to generate math problems and analysis corpora.
+  - Using `Qwen2.5-Coder` to generate code examples and program corpora.
+  - Also potentially generating rich content like textbook-style text and Q&A pairs.
+  The second stage additionally adds approximately 5 trillion high-quality tokens. This enhances the model's professional reasoning and problem-solving capabilities.
 
-**3) Post-training Stage**: In Qwen-3's final training stage, the model's focus is on **handling long-text capability**. To enable the model to understand longer documents, conversations, or complex content, training used大量 **long-context corpora** and extended the model's maximum context length from 4,096 tokens to 32,768 tokens. To obtain sufficient training samples, some text was `synthetic data` generated by large models. Qwen-3 also performed **instruction fine-tuning and alignment operations** in this stage:
-  - Using synthetic data to train the model how to understand and execute instructions;
+**3) Post-training Stage**: In the Qwen-3 final training stage, the model's focus is on **handling long-text capability**. Training used a large amount of **long-context corpora**. The team extended the model's maximum context length from 4,096 tokens to 32,768 tokens. This enables the model to understand longer documents, conversations, or complex content. To obtain enough training samples, some text was `synthetic data` generated by large models. Qwen-3 also performed **instruction fine-tuning and alignment operations** in this stage:
+  - Using synthetic data to train the model how to understand and execute instructions.
   - Teaching the model multi-step reasoning and aligning with human preferences.
 
-**Summary**: Qwen-3's post-training combines real and synthetic data: real data lays the foundation, synthetic data efficiently enhances the model's capability in long-text understanding and instruction execution, making the model more stable and intelligent when handling ultra-long content.
+**Summary**: The Qwen-3 post-training combines real and synthetic data. Real data lays the foundation. Synthetic data efficiently enhances the model's capability in long-text understanding and instruction execution. This makes the model more stable and intelligent when handling ultra-long content.
 
-**Synthetic data has become an important means of accelerating model training and enhancing generalization to scarce and long-tail scenarios.** Its role can be analogized to students' practice problems: questions are精心 designed by teachers or expert systems; although not completely equivalent to real exam situations, they can systematically train logical reasoning ability and problem-solving skills in a controlled, safe environment. In recent years, LLM training paradigms have shown a clear division of data functions:
+**Synthetic data is now an important means of accelerating model training and enhancing generalization to scarce and long-tail scenarios**. Its role is close to students' practice problems. Teachers or expert systems design the questions with care. The questions are not completely equal to real exam situations. Yet they systematically train logical reasoning ability and problem-solving skills in a controlled, safe environment. In recent years, LLM training paradigms show a clear division of data functions:
 
-- **Basic pre-training stage** mainly relies on large-scale real-world text to learn language structure, world knowledge, and statistical co-occurrence规律;
-- **Instruction alignment and post-training stage** highly depends on synthetic data, generating high-quality instruction-response samples through expert models or rule systems to systematically teach the model how to follow instructions, perform multi-step reasoning, and align with human preferences and value constraints.
+- The **Basic pre-training stage** mainly relies on large-scale real-world text to learn language structure, world knowledge, and statistical co-occurrence patterns.
+- The **Instruction alignment and post-training stage** highly depends on synthetic data. It generates high-quality instruction-response samples through expert models or rule systems. This systematically teaches the model how to follow instructions, perform multi-step reasoning, and align with human preferences and value constraints.
 
-**This "real data lays the foundation, synthetic data refines" collaborative data paradigm has become a key component of current LLM training workflows.**
+**This "real data lays the foundation, synthetic data refines" paradigm has become a key part of current LLM training workflows.**
 
 >**Why is it popular to use one large model's generated data to train another model?**
 >
->Different LLMs exhibit similar patterns or "ways of thinking" when processing language and reasoning tasks. This doesn't mean models actually think, but rather that they learn `language规律` and `logical relationships` in very similar ways. Using an already well-trained LLM to generate training data is like providing a new model with a set of demonstration answers or problem-solving templates, showing the new model "how it should be done." This approach has two明显的 benefits:
+>Different LLMs show similar patterns or "ways of thinking" when they process language and reasoning tasks. This does not mean models think. They learn `language patterns` and `logical relationships` in very similar ways. Using an already well-trained LLM to generate training data is like giving a new model a set of demonstration answers. It shows the new model "how it must be done." This approach has two clear benefits:
 >
->1. **Provides high-quality examples**: Data generated by large models is typically logically clear and linguistically natural, more suitable than randomly crawled or manually assembled data for training models in reasoning and question-answering capabilities.
->2. **Saves human annotation costs**: Without spending大量人力 writing or reviewing data, rich and diverse training samples can be obtained.
+>1. **Provides high-quality examples**: Data generated by large models is typically logically clear and linguistically natural. It is more suitable than randomly crawled or manually assembled data for training models in reasoning and question-answering capabilities.
+>2. **Saves human annotation costs**: Teams obtain rich and diverse training samples without much human labor.
 >
->In other words, this is using the experience of an "experienced teacher" (large model) to guide a "new student" (new model) in learning, enabling the new model to master complex tasks faster and more stably while reducing cost and time consumption.
+>In other words, this uses an "experienced teacher" (large model) to guide a "new student" (new model) in learning. This lets the new model master complex tasks faster and more stably, while reducing cost and time consumption.
 
 ### 11.1.2 Specialized Domain Data
 
-General web text, such as Wikipedia, news, social platform exchanges, etc., can only enable models to grasp basic common sense and everyday language patterns. To make models truly "intelligent" — capable of solving complex problems, performing logical reasoning, or mastering professional knowledge — we need to引入 high-quality, specialized data sources covering domains like logical reasoning, scientific knowledge, programming, and mathematics.
+General web text includes Wikipedia, news, and social platform exchanges. It can only enable models to grasp basic common sense and everyday language patterns. To make models truly "intelligent," capable of solving complex problems or mastering professional knowledge, we need high-quality specialized data sources. These sources cover domains like logical reasoning, science, programming, and math.
 
 **1. Code**
 
-**Sources and Characteristics**: GitHub is currently the largest open-source code platform, containing various programming languages, project types, and application scenarios. However, directly cloning entire repositories is不可取 because大量 non-code files (documentation, images, etc.) add noise, and duplicate content or template code can affect model diversity learning; auto-generated code and low-quality repositories may introduce erroneous patterns.
+**Sources and Characteristics**: GitHub is currently the largest open-source code platform. It contains various programming languages, project types, and application scenarios. However, directly cloning entire repositories is the wrong method. A large amount of non-code files (documentation, images) add noise. Duplicate content or template code can affect model diversity learning. Auto-generated code and low-quality repositories can introduce erroneous patterns.
 
 **Processing Methods**:
-- **Deduplication**: Remove duplicate code snippets or similar repositories to ensure data diversity.
+- **Deduplication**: Remove duplicate code snippets or similar repositories to make sure that the data stays diverse.
 - **License filtering**: Parse each repository's License to avoid training on unauthorized code.
 - **Quality filtering**: Exclude auto-generated code, empty repositories, or low-quality projects without READMEs.
 
 **Role and Significance**:
 - **Code writing capability**: Models can generate, complete, debug, and optimize code.
-- **Logical reasoning capability**: Research shows that models trained on code demonstrate significantly enhanced multi-step reasoning, problem decomposition, and abstract thinking abilities.
-- **Examples**: Python algorithm implementation, SQL query optimization, mathematical formula computation, etc., can all learn patterns and structures from code data.
+- **Logical reasoning capability**: Research shows that models trained on code show enhanced multi-step reasoning, problem decomposition, and abstract thinking abilities.
+- **Examples**: Python algorithm implementation, SQL query optimization, and mathematical formula computation can all learn patterns and structures from code data.
 
 **2. Books**
 
@@ -157,40 +157,40 @@ General web text, such as Wikipedia, news, social platform exchanges, etc., can 
 - Books typically provide longer context than web pages, with coherent narrative and complete structure.
 - Helps models learn:
   - **Long-text understanding**: Tracking plot, reasoning about character motivations or logical relationships.
-  - **Story logic**: Understanding event sequence, causal relationships, and论证 chains.
+  - **Story logic**: Understanding event sequence, causal relationships, and argument chains.
 
 **Copyright**:
-- Public domain books: Classic books provided by Project Gutenberg, with clear copyright and safe usability;
+- Public domain books: Classic books provided by Project Gutenberg, with clear copyright and safe usability.
 - Non-public-domain books: Datasets like Books3, potentially sourced from shadow libraries, carry copyright risks.
 
 **Usage Tips**:
-- **Prioritize public domain or authorized books**, ensuring legal compliance and high-quality text.
-- Books can be **chapter-split and paragraph-annotated** to facilitate model learning of contextual relationships.
-- Examples: Novels, popular science books, professional textbooks, especially suitable for training long-context understanding and narrative generation capabilities.
+- **Prioritize public domain or authorized books** to make sure of legal compliance and high-quality text.
+- Books can be **chapter-split and paragraph-annotated** to help the model learn contextual relationships.
+- Examples: Novels, popular science books, and professional textbooks are especially suitable for training long-context understanding and narrative generation capabilities.
 
 **3. Math and Science**
 
-**ArXiv Papers**: Provide high-density scientific text经过 LaTeX conversion, including formulas, charts, and structured reasoning content, suitable for training model:
+**ArXiv Papers**: Provide high-density scientific text after LaTeX conversion. This includes formulas, charts, and structured reasoning content, suitable for training model:
   - **Scientific understanding capability**: Learning terminology, concepts, and reasoning methods.
   - **Professional Q&A capability**: Solving STEM problems.
 
 **StackExchange Q&A**:
 - Q&A format is naturally suitable for **instruction-following training**.
-- Each question typically comes with best answers, comments, and multi-step reasoning processes, helping models:
-  - Learn problem decomposition and reasoning workflows;
+- Each question typically comes with best answers, comments, and multi-step reasoning processes. This helps models:
+  - Learn problem decomposition and reasoning workflows.
   - Improve the ability to generate accurate, clear answers.
 
-**Usage Notes**: For scientific data, perform **formula parsing, text cleaning, question-answer alignment** to improve training effectiveness. Can combine ArXiv with StackExchange to enable models to grasp both **theoretical knowledge** and **practical problem-solving capability**.
+**Usage Notes**: For scientific data, perform **formula parsing, text cleaning, and question-answer alignment** to improve training effectiveness. You can combine ArXiv with StackExchange to enable models to grasp both **theoretical knowledge** and **practical problem-solving capability**.
 
 **Summary**:
 
 | Data Type | Source | Core Value | Notes |
 | ----- | ------------------- | --------------------- | --------------------- |
-| Code | GitHub | Improves logical reasoning, multi-step problem handling, code generation | Deduplication, license parsing, low-quality repo removal |
-| Books | Gutenberg, public domain | Long-text understanding, story logic, coherent narrative | Avoid copyright risk; prioritize authorized/public domain |
-| Math & Science | ArXiv, StackExchange | Domain expertise, scientific reasoning, instruction following | Parse formulas, clean text, align Q&A |
+| Code | GitHub | Logical reasoning, multi-step handling, code generation | Deduplication, license parsing, low-quality repo removal |
+| Books | Gutenberg, public domain | Long-text understanding, story logic, narrative | Avoid copyright risk, prefer authorized works |
+| Math & Science | ArXiv, StackExchange | Domain knowledge, reasoning, instructions | Parse formulas, clean text, align Q&A |
 
-> One-sentence summary: For an LLM that initially knows nothing — like a child who doesn't understand the world very well — general text teaches it how to "see the world," recognizing various things and everyday common sense; while specialized domain data teaches it how to "understand the world," analyzing problems and推理判断. The combination of both gradually enables the model to learn independent thinking and make smarter decisions面对 complex tasks.
+> One-sentence summary: An LLM initially knows nothing, like a child who does not understand the world very well. General text teaches it how to "see the world," that is, to recognize various things and everyday common sense. Specialized domain data teaches it how to "understand the world," that is, to analyze problems and to reason. The combination of both gradually enables the model to think independently and to make smarter decisions on complex tasks.
 
 ### 11.1.3 Data Security Issues
 
@@ -198,27 +198,27 @@ In LLM data engineering, **security issues are unavoidable minefields**. Not han
 
 **1. Copyright Predicament**
 
-**Current situation**: Almost all internet content, even without explicit copyright declaration, is protected by default — including blogs, news, books, code, etc. Using such content for training large models may涉及 copyright issues.
+**Current situation**: Almost all internet content is protected by default, even without an explicit copyright declaration. This includes blogs, news, books, and code. Using such content for training large models can involve copyright issues.
 
-**Fair use**: AI companies typically offer some reasonable explanations: models don't simply copy content but learn **statistical规律 and language patterns** from大量 text; what's output is generated text, not direct reproduction of training data原文. For example, OpenAI and other large model companies argue in court that training constitutes part of fair use.
+**Fair use**: AI companies typically offer some reasonable explanations. Models do not only copy content. They learn **statistical patterns and language patterns** from a large amount of text. The output is generated text, not a direct reproduction of the training data original. For example, OpenAI and other large model companies argue in court that training is part of fair use.
 
 **Risks**:
-- Major news organizations like the New York Times are filing copyright lawsuits against OpenAI. If they lose, AI training may require大量 purchasing copyright licenses, significantly increasing costs.
--启示 for developers: When using copyrighted data for training or fine-tuning, pay special attention to authorization, prioritizing public domain, open-source, or proprietary data.
+- Major news organizations like the New York Times are filing copyright lawsuits against OpenAI. If they lose, AI training can require the purchase of a large number of copyright licenses, which significantly increases costs.
+- Lesson for developers: When you use copyrighted data for training or fine-tuning, pay special attention to authorization. Prioritize public domain, open-source, or proprietary data.
 
 **2. Data Poisoning**
 
-**Concept**: Data poisoning refers to attackers injecting specific "malicious trigger patterns" or false information into public data sources. When such data is crawled and used for training, models may learn incorrect behaviors or generate unsafe outputs.
+**Concept**: Data poisoning means attackers inject specific "malicious trigger patterns" or false information into public data sources. When such data is crawled and used for training, models can learn incorrect behaviors or generate unsafe outputs.
 
 **Examples**:
-- On Wikipedia or forum posts, attackers may insert malicious text or false information.
-- Even with data rollback mechanisms, some malicious content has already been captured by crawlers like CommonCrawl and entered training sets.
+- On Wikipedia or forum posts, attackers can insert malicious text or false information.
+- Even with data rollback mechanisms, crawlers like CommonCrawl already captured some malicious content, and it entered training sets.
 
-**Impact**: Models may generate biased or erroneous responses, which can lead to severe consequences in high-risk domains (e.g., healthcare, finance, law).
+**Impact**: Models can generate biased or erroneous responses. This can lead to severe consequences in high-risk domains (for example, healthcare, finance, and law).
 
 **Mitigation strategies**:
-- Data cleaning and filtering: Remove明显 abnormal or malicious content;
-- Data validation: Conduct manual or semi-automated review of critical domain data;
+- Data cleaning and filtering: Remove clearly abnormal or malicious content.
+- Data validation: Conduct manual or semi-automated review of critical domain data.
 - Continuous monitoring: Perform safety evaluation of model outputs after training.
 
 >In summary, security issues in LLM training mainly include **copyright risks, data poisoning, and crawler protocol compliance**.
@@ -227,7 +227,7 @@ In LLM data engineering, **security issues are unavoidable minefields**. Not han
 
 Common data cleaning methods for internet data include:
 
-- **Heuristic (Rule-based)**: Filter web text through manually designed simple rules (e.g., C4 dataset cleaning strategy), primarily based on text surface features for filtering. This method is simple to implement, computationally efficient, and capable of rapidly removing明显 noise in large-scale data processing, suitable for early preprocessing stages of data cleaning. However, due to limited rule coverage, heuristic methods容易误删 code, poetry, and other atypical text, thus limiting their effectiveness in high-quality corpus filtering.
+- **Heuristic (Rule-based)**: Filter web text through manually designed simple rules (for example, the C4 dataset cleaning strategy). The method is primarily based on text surface features. This method is simple to implement and computationally efficient. It can rapidly remove clear noise in large-scale data processing. It is suitable for early preprocessing stages of data cleaning. However, rule coverage is limited. Heuristic methods easily remove code, poetry, and other atypical text by mistake. This limits their effectiveness in high-quality corpus filtering.
 
 **Heuristic Cleaning Implementation Based on Code**
 
@@ -251,7 +251,7 @@ def clean_web_text_strict(html_text):
         for element in soup.find_all(tag):
             element.decompose()  # Completely delete this element and its children
 
-    # Get plain text, separator='\n' ensures line breaks between block elements to avoid text粘连
+    # Get plain text, separator='\n' ensures line breaks between block elements to avoid text sticking together
     text = soup.get_text(separator='\n')
 
     # Split by line, strip whitespace from each line, filter out empty lines
@@ -271,7 +271,7 @@ def clean_web_text_strict(html_text):
         if sentence_count < 3:
             continue
 
-        # After层层筛选, retain high-quality paragraphs (satisfying both A and B rules)
+        # After layered filtering, retain high-quality paragraphs (satisfying both A and B rules)
         filtered_paragraphs.append(para)
 
     # Post-processing: merge paragraphs, join all retained paragraphs with single newline
@@ -308,21 +308,21 @@ print(cleaned_text)
 
 - **Model Perplexity-Based Text Quality Cleaning**
 
-A commonly used text quality filtering method is using **n-gram models or pretrained language models** to compute text **Perplexity (PPL)**. The core idea is:
+A commonly used text quality filtering method uses **n-gram models or pretrained language models** to compute text **Perplexity (PPL)**. The core idea is:
 
-- **Low-perplexity text** typically has correct grammar and reasonable semantics, with quality接近百科 level, helping reduce training noise.
-- **High-perplexity text** may contain garbled text, grammatical errors, or incoherent content.
+- **Low-perplexity text** typically has correct grammar and reasonable semantics. Its quality is close to encyclopedia level, which helps reduce training noise.
+- **High-perplexity text** can contain garbled text, grammatical errors, or incoherent content.
 
-**Advantages**: Improves corpus quality, reduces noise in model training; retains规范的 written language, suitable for scenarios with high text quality requirements.
+**Advantages**: Improves corpus quality and reduces noise in model training. It keeps standard written language, suitable for scenarios with high text quality requirements.
 
-**Disadvantages**: May lose long-tail, colloquial, or innovative expressions; reduces data diversity.
+**Disadvantages**: Can lose long-tail, colloquial, or innovative expressions, and reduces data diversity.
 
-**Practice**: CCNet uses language model perplexity for automatic text quality assessment, leveraging the characteristic that low-perplexity text better conforms to natural language distribution, achieving large-scale multilingual text cleaning without manual rules.
+**Practice**: CCNet uses language model perplexity for automatic text quality assessment. It uses the trait that low-perplexity text conforms better to natural language distribution. This achieves large-scale multilingual text cleaning without manual rules.
 - [CCNet research](https://arxiv.org/pdf/1911.00359) found that perplexity distributions differ significantly across languages:
   - Some languages have very high perplexity distribution peaks, while others have dispersed distributions.
-  - This difference is primarily related to the amount of Wikipedia corpus used when training the language model, not insufficient high-quality content.
+  - This difference is mainly related to the amount of Wikipedia corpus used when training the language model. It is not caused by insufficient high-quality content.
 
-Therefore, for multilingual corpora, **different perplexity thresholds need to be set for each language**. Threshold selection can adopt a quantile strategy, e.g., dividing the corpus into three equal parts by perplexity and retaining only the middle portion, balancing text quality and coverage.
+Therefore, for multilingual corpora, **different perplexity thresholds need to be set for each language**. Threshold selection can adopt a quantile strategy. One example divides the corpus into three equal parts by perplexity and keeps only the middle portion. This balances text quality and coverage.
 
 <div align="center">
 <img width="1100" height="500" alt="CCNet Working Principle" src="/images/chapter11/chapter11-att-06d39c85-2911-48a7-8107-9e07fcde5fc7.png" />
@@ -388,7 +388,7 @@ class AutoPerplexityFilter:
         # Sort samples by PPL ascending, extract values at 33% and 66% positions
         # t1 (33.33%): quality boundary, values below this are the most natural-language-like parts in this language
         t1 = np.percentile(scores, 33.33)
-        # t2 (66.66%): noise boundary, values above this are typically considered format混乱 or garbled
+        # t2 (66.66%): noise boundary, values above this are typically considered format confusion or garbled
         t2 = np.percentile(scores, 66.66)
 
         self.thresholds[lang] = (t1, t2)
@@ -402,7 +402,7 @@ class AutoPerplexityFilter:
 
         # Fault tolerance: if this language hasn't been calibrated, cannot classify
         if lang not in self.thresholds:
-            return f"PPL={score:.1f} (Threshold standard not yet建立的 for this language)"
+            return f"PPL={score:.1f} (Threshold standard not yet built for this language)"
 
         t1, t2 = self.thresholds[lang]
 
@@ -459,36 +459,36 @@ for lang, text in test_data:
     print(f"{lang:<6} | {short_text:<28} | {result}")
 ```
 
-The principle of the simple CCNet web text cleaning code above: high-quality natural language text typically conforms to grammatical and semantic规律, making language model predictions relatively easy, hence lower perplexity; garbled text, ad text, or non-natural-language content often deviates from natural language distribution, making model prediction more difficult, corresponding to higher perplexity.
+The simple CCNet code above uses this principle. High-quality natural language text conforms to grammar and meaning patterns. Language model predictions become relatively easy, so perplexity is lower. Garbled text, ad text, or non-natural-language content often deviates from natural language distribution. Model prediction becomes more difficult, which corresponds to higher perplexity.
 
->The reason for selecting a lightweight GPT-2 model for language distribution computation: the lightweight GPT-2 model facilitates fast computation of text perplexity, with its principle being measuring corpus quality based on the language model's prediction difficulty for text sequences. Although GPT-2's absolute perplexity for Chinese is not完全 precise, within the simple CCNet intra-language calibration framework, perplexity can still effectively distinguish natural language text from obvious noise text, so this model can be used for method principle demonstration and concept validation.
+>The reason to select a lightweight GPT-2 model for language distribution computation: a lightweight GPT-2 model supports fast perplexity computation. Its principle is to measure corpus quality based on the language model's prediction difficulty for text sequences. GPT-2's absolute perplexity for Chinese is not fully precise. Yet within the simple CCNet intra-language calibration framework, perplexity can still distinguish natural language text from clear noise text. So this model can serve for method principle demonstration and concept validation.
 
 ## 11.2 Data Intelligent Filtering
 
-Research various model-based data filtering algorithms — i.e., intelligently filtering data by training classifiers or other predictive models, demonstrating the broad application of these foundational methods across different filtering tasks, and exploring several efficient strategies.
+This section studies various model-based data filtering algorithms. It intelligently filters data by training classifiers or other predictive models. It shows the broad application of these foundational methods across different filtering tasks and explores several efficient strategies.
 
 <div align="center">
 <img width="1010" height="540" alt="Raw vs Processed Data Relationship" src="/images/chapter11/chapter11-att-7659edb9-d93b-4162-863d-e0b5cfa86907.png" />
    <p>Figure 11.7 Relationship Between Raw Data and Processed Data</p>
 </div>
 
-Given certain target data $T$ and大量 raw data $R$, find a subset $T'$ from $R$ that is similar to $T$.
+Given certain target data $T$ and a large amount of raw data $R$, find a subset $T'$ of $R$. The subset must be similar to $T$.
 
 ### 11.2.1 Data Filtering
 
-When raw data volume is large (e.g., Common Crawl web data), and we want both high-quality information and processing speed, using large models directly is not cost-effective. Below we introduce 3 efficient data processing methods:
+Raw data volume is large (for example, Common Crawl web data). We want both high-quality information and processing speed. Using large models directly is not cost-effective. Below we introduce 3 efficient data processing methods:
 
 **1. KenLM**
 
-Kneser-Ney smoothing is a commonly used `n-gram` smoothing method that effectively improves language model probability estimation accuracy for low-frequency or unseen n-grams. Its core idea is leveraging low-order n-gram distribution information to adjust high-order n-grams through interpolation and probability redistribution, thereby mitigating the zero-probability problem and improving long-tail n-gram estimation.
+Kneser-Ney smoothing is a commonly used `n-gram` smoothing method. It effectively improves language model probability estimation accuracy for low-frequency or unseen n-grams. Its core idea is to use low-order n-gram distribution information to adjust high-order n-grams through interpolation and probability redistribution. This mitigates the zero-probability problem and improves long-tail n-gram estimation.
 
-In n-gram model training, maximum likelihood estimation is typically used first to统计 corpus data, computing the occurrence frequency of each `token` in each n-gram, and estimating the conditional probability of the next token given context. Based on these conditional probabilities, sentence perplexity can be computed — lower perplexity indicates more reliable model predictions for that sentence. Therefore, during corpus cleaning or filtering, sentences with lower perplexity can be prioritized for retention, thereby improving overall training data quality. In terms of open-source tools, KenLM is a classic implementation for building and querying large-scale n-gram models. It supports efficient model training, querying, and perplexity computation, usable for corpus quality assessment and filtering.
+In n-gram model training, the method typically uses maximum likelihood estimation first to count corpus data. It computes the occurrence frequency of each `token` in each n-gram. Then it estimates the conditional probability of the next token given context. From these conditional probabilities, the method can compute sentence perplexity. Lower perplexity indicates more reliable model predictions for that sentence. Therefore, during corpus cleaning or filtering, sentences with lower perplexity can be prioritized for retention. This improves overall training data quality. In terms of open-source tools, KenLM is a classic implementation for building and querying large-scale n-gram models. It supports efficient model training, querying, and perplexity computation. You can use it for corpus quality assessment and filtering.
 
->n-gram model's disadvantage: certain n-token combinations may appear极少 or never in the corpus, leading to unreliable probability estimates; additionally, as n increases, the number of n-grams the model needs to store and compute grows exponentially, facing the curse of dimensionality.
+>n-gram model's disadvantage: certain n-token combinations can appear very rarely or never in the corpus. This leads to unreliable probability estimates. Also, as n increases, the number of n-grams the model must store and compute grows exponentially. The model faces the curse of dimensionality.
 
 **2. FastText**
 
-FastText is a text linear classifier that significantly reduces model parameters and accelerates computation through text embedding and dimensionality reduction, while enhancing text representation via `n-gram bag-of-words`. To avoid storage and computation overhead from excessive n-gram counts, it uses `hash mapping` for efficient processing.
+FastText is a text linear classifier. It significantly reduces model parameters and accelerates computation through text embedding and dimensionality reduction. It enhances text representation via `n-gram bag-of-words`. To avoid storage and computation overhead from excessive n-gram counts, it uses `hash mapping` for efficient processing.
 
 >FastText processing flow: text → n-gram → hash bucket (index mapped to embedding) → embedding → average → classification.
 
@@ -515,10 +515,10 @@ Example text: "I like AI"
 
 **Each dimension corresponds to one n-gram.**
 
-When text is large, n-gram count can explode because storing each n-gram wastes大量 memory. The **hash mapping**思路:
+When text is large, the n-gram count can explode, because storing each n-gram wastes a large amount of memory. The **hash mapping** idea:
 
-- Don't store complete n-gram vocabulary; instead, use a hash function to map n-grams to a fixed number of bins.
-- Different n-grams may map to the same bin (hash collisions are acceptable — the LLM can still learn patterns).
+- Do not store complete n-gram vocabulary. Instead, use a hash function to map n-grams to a fixed number of bins.
+- Different n-grams can map to the same bin. Hash collisions are acceptable, because the LLM can still learn patterns.
 
 Example: suppose we prepare only **8 bins (0~7)**, using simple hash mapping:
 
@@ -529,7 +529,7 @@ hashed = [hash(g) % num_bins for g in n_grams]
 print(hashed)  # Might output: [3, 1, 4, 2, 7]
 ```
 
->Even if different n-grams (single tokens or consecutive token feature vectors) map to the same bucket, it won't affect overall model learning.
+>Even if different n-grams (single tokens or consecutive token feature vectors) map to the same bucket, model learning stays unaffected.
 
 **FastText Key Functional Code**
 ```python
@@ -624,7 +624,7 @@ Output example:
 >
 >Predicted class: Negative
 
-Here, the training text sample scale is small; model parameter initialization, random hash mapping, and sample ordering during training all introduce strong randomness. `FastText`难以形成 stable and effective discriminative rules, leading to inconsistent results across multiple training runs.
+Here, the training text sample scale is small. Model parameter initialization, random hash mapping, and sample ordering during training all introduce strong randomness. `FastText` fails to form stable and effective discriminative rules, which leads to inconsistent results across multiple training runs.
 
 **3. DSIR**
 
@@ -633,15 +633,15 @@ Here, the training text sample scale is small; model parameter initialization, r
    <p>Figure 11.8 DSIR Processing</p>
 </div>
 
-Using low-cost statistical features to approximate language distributions, achieving distribution alignment of large-scale corpora through importance resampling — an unsupervised data selection method.
+This method uses low-cost statistical features to approximate language distributions. It achieves distribution alignment of large-scale corpora through importance resampling. It is an unsupervised data selection method.
 
-- **Target dataset $D_p$**: Small-scale but high-quality dataset (e.g., Wikipedia), used to characterize the target distribution $\tilde{p}(x)$ we希望 the language model ultimately learns.
-- **Candidate data pool $D_q$**: Massive-scale, broadly-sourced but quality-uneven data collection (e.g., web crawl text), approximately following candidate distribution $\tilde{q}(x)$.
+- **Target dataset $D_p$**: Small-scale but high-quality dataset (for example, Wikipedia). It characterizes the target distribution $\tilde{p}(x)$ that we want the language model to learn ultimately.
+- **Candidate data pool $D_q$**: Massive-scale, broadly-sourced but quality-uneven data collection (for example, web crawl text). It approximately follows candidate distribution $\tilde{q}(x)$.
 - **Core objective: Importance Resampling**: For each sample $x \in D_q$ in the candidate pool, estimate its approximate density ratio under target vs. candidate distributions: $w(x) = \frac{\tilde{p}(x)}{\tilde{q}(x)}$, where $w(x)$ measures sample $x$'s "similarity" to the target distribution.
    - $w(x)$ large: Sample relatively common in target distribution but rare in candidate distribution → **more worth retaining**.
    - $w(x)$ small: Sample deviates from target distribution or is common in candidate data → **reduce sampling probability or discard**.
 
-> **DSIR's essence: Use a small, clean dataset to tell us "what kind of text is good text," then pick out these texts from massive raw data according to this standard.**
+> **DSIR's essence: Use a small, clean dataset to say what good text looks like. Then pick such texts from raw data.**
 
 ```python
 import numpy as np
@@ -685,19 +685,19 @@ if __name__ == "__main__":
     dsir_main(n=2)
 ```
 
->Since the target data scale in the code is极小, and hash mapping itself introduces randomness, this example is in the extreme small-sample degenerate case of DSIR (typically适用于 large-scale samples). Multiple runs may produce different results. Therefore, the probability values given in the example do not have actual statistical significance and only serve to illustrate DSIR's computation flow.
+>The target data scale in the code is extremely small, and hash mapping itself introduces randomness. So this example is in the extreme small-sample degenerate case of DSIR (typically suitable for large-scale samples). Multiple runs can produce different results. Therefore, the probability values given in the example do not have actual statistical significance. They only serve to illustrate the DSIR computation flow.
 
 ### 11.2.2 Data Deduplication
 
-In large-scale language model data engineering, raw corpora typically require systematic deduplication processing. [Google research team's work](https://arxiv.org/pdf/2202.06539)指出 that大规模 training raw data commonly contains大量 duplicate or near-duplicate text, and high-frequency duplicate samples容易 cause models to develop "mechanical memorization," reducing their ability to generalize language规律 and带来 potential privacy risks. Therefore, removing duplicate data helps引导 models from "rote memorization" toward true learning of statistical patterns and structural knowledge. [Further research shows](https://arxiv.org/pdf/2107.06499) that at the same or even lower training computation, training with deduplicated data yields better or at least non-degraded model perplexity, indicating that data deduplication can effectively improve model training efficiency and generalization capability.
+In large-scale language model data engineering, raw corpora typically require systematic deduplication processing. [Google research team's work](https://arxiv.org/pdf/2202.06539) points out that large-scale training raw data commonly holds many duplicate or near-duplicate texts. High-frequency duplicate samples easily cause models to develop mechanical memorization. This reduces their ability to generalize language patterns and adds privacy risk. Therefore, removing duplicate data helps guide models from "rote memorization" toward true learning of statistical patterns and structural knowledge. [Further research shows](https://arxiv.org/pdf/2107.06499) that at the same or lower training computation, deduplicated data yields better or non-degraded model perplexity. This shows that data deduplication can improve model training efficiency and generalization capability.
 
-**In large-scale data processing**, `hash functions` are often used as an efficient indexing and feature compression method. By mapping high-dimensional or high-cardinality discrete features to fixed-size hash space, storage and computation costs can be significantly reduced, thereby improving overall data processing efficiency. It's worth noting that hash mapping inevitably produces `hash collisions` (multiple different features mapped to the same hash bucket). However, such collisions do not systematically introduce bias but rather mix different feature statistics together in an approximately random manner, thus manifesting as noise rather than deterministic error in the statistical sense. Therefore, in practical applications, trade-offs typically need to be made among hash space size, storage overhead, and statistical precision — reasonably selecting hash functions and bucket counts to strike a balance between computational efficiency and modeling accuracy.
+**In large-scale data processing**, engineers often use `hash functions` as an efficient indexing and feature compression method. By mapping high-dimensional or high-cardinality discrete features to a fixed-size hash space, the method lowers storage and computation costs. This improves overall data processing efficiency. Hash mapping inevitably produces `hash collisions` (multiple different features mapped to the same hash bucket). However, such collisions do not systematically introduce bias. They mix different feature statistics together in an approximately random manner. So they show as noise rather than deterministic error in the statistical sense. Therefore, in practical applications, engineers typically make trade-offs among hash space size, storage overhead, and statistical precision. They reasonably select hash functions and bucket counts to balance computational efficiency and modeling accuracy.
 
 Below we introduce 3 deduplication algorithms:
 
 **1. Exact Deduplication**
 
-Exact deduplication is based on完全一致 matching principle: for each data sample (e.g., a text), compute a deterministic identifier (e.g., the string itself or its hash value), and determine whether samples are完全一致 by comparing identifiers (e.g., "hi" and "hi" would produce the same identifier). For samples with identical identifiers, only one is retained while the rest are removed. This method is simple to implement, computationally efficient, and can effectively eliminate completely duplicate data samples, but cannot identify semantically identical or highly similar duplicate content (e.g., slightly rewritten, format-changed, or locally modified text).
+Exact deduplication is based on the fully matching principle. For each data sample (for example, a text), compute a deterministic identifier (for example, the string or its hash). Then determine whether samples are fully equal by comparing identifiers (for example, "hi" and "hi" produce the same identifier). For samples with identical identifiers, keep only one and remove the rest. This method is simple to implement and computationally efficient. It can effectively eliminate completely duplicate data samples. But it cannot identify semantically identical or highly similar duplicate content (for example, slightly rewritten, format-changed, or locally modified text).
 
 ```python
 import mmh3
@@ -728,7 +728,7 @@ if __name__ == "__main__":
    <p>Figure 11.9 Bloom Filter Diagram</p>
 </div>
 
-`Bloom Filter` maps objects to bit array positions via hash functions and sets bits, used to determine whether an object has appeared before. It doesn't store the object itself, only recording the sample's occurrence痕迹. Using multiple hash functions maps the object to multiple positions; during querying, all positions must be 1 to判定 as "appeared before." In large-scale data processing, this design can significantly reduce the false positive probability caused by hash collisions (i.e., misjudging never-appeared objects as appeared), rather than for eliminating randomness. However, in small samples or when the bit array is very small, increasing hash functions may cause more positions to be prematurely set to 1,反而 increasing misjudgment probability and reducing Bloom Filter's query accuracy.
+`Bloom Filter` maps objects to bit array positions via hash functions and sets bits. It determines whether an object has appeared before. It does not store the object itself. It records only the sample's occurrence trace. Using multiple hash functions maps the object to multiple positions. During querying, all positions must be 1 to decide that the object appeared before. In large-scale data processing, this design reduces the false positive probability caused by hash collisions. It does not eliminate randomness. However, in small samples or with a very small bit array, more hash functions can set more positions to 1. This instead increases misjudgment probability and reduces Bloom Filter query accuracy.
 
 **Example Analysis: Determining Whether a Word Has Appeared**
 
@@ -766,26 +766,26 @@ Step 3: Query new word "bird"
 - hash1("bird") = 4 % 8 = 4 → query `bit_array[4] = 0`
 - hash2("bird") = (98+105+114+100) % 8 = 417 % 8 = 1 → query `bit_array[1] = 0`
 
->Since **at least one position is 0**, Bloom Filter can确定 "bird" **definitely hasn't appeared** — this is the "one-vote veto" characteristic.
+>Since **at least one position is 0**, Bloom Filter can decide that "bird" **definitely has not appeared**. This is the "one-vote veto" characteristic.
 
 Step 4: Query another new word "god"
 
 - hash1("god") = 3 % 8 = 3 → query `bit_array[3] = 1`
 - hash2("god") = (103+111+100) % 8 = 314 % 8 = 2 → query `bit_array[2] = 1`
 
->Both positions are 1, so Bloom Filter判定 "god" **may have appeared**, but实际上 "god" was not in items = ["cat", "dog"] — this is a **false positive** (misjudgment).
+>Both positions are 1, so Bloom Filter decides that "god" **possibly appeared**. In fact, "god" was not in items = ["cat", "dog"]. This is a **false positive** (misjudgment).
 
 *Runnable code: [Bloom Filter Simplified Implementation](https://github.com/1iyouzhen/CS336-Chinese-co-construction/blob/main/docs/chapter11/bloom%20Filter%E7%AE%80%E5%8C%96%E5%AE%9E%E7%8E%B0).*
 
 **3. Locality-Sensitive Hashing (LSH)**
 
-LSH's core objective: **In large-scale text collections, quickly identify similar documents without computing pairwise similarity for all documents.** The entire process can be broken into three core steps:
+LSH's core objective is this: **in large-scale text collections, quickly identify similar documents without computing pairwise similarity for all documents**. The process divides into three core steps:
 
-**Step 1: Feature Extraction — From Text to Set**
+**Step 1: Feature Extraction, From Text to Set**
 
 To compute similarity, we first need to quantify text as sets via `k-Shingling`:
 
-  - Split text into consecutive segments of length k. For example, text `"今天天气很好"` split into consecutive two-word groups: `{"今天", "天天", "天气", "气很", "很好"}`.
+  - Split text into consecutive segments of length k. For example, text `"今天天气很好"` splits into consecutive two-word groups: `{"今天", "天天", "天气", "气很", "很好"}`.
   - **Principle**: If two texts are similar, they share many identical word groups.
   - **Mathematical representation**: Document A → set $S_A$, Document B → set $S_B$. Similarity measured by **Jaccard similarity**:
     $$
@@ -793,14 +793,14 @@ To compute similarity, we first need to quantify text as sets via `k-Shingling`:
     $$
     It measures the degree of overlap between two sets, with range [0, 1].
 
-**Step 2: MinHash Dimensionality Reduction — Generate Signatures**
+**Step 2: MinHash Dimensionality Reduction, Generate Signatures**
 
-When processed sets are too large for direct comparison to be efficient, "MinHash signatures" can be generated to replace original sets. MinHash signatures convert text element sets obtained through k-shingling into fixed-length numeric vectors via multiple hash functions, where each number corresponds to the set's minimum value under that hash, used to approximate text similarity. **Each shingle element represents a small segment of text content**, so MinHash signatures are essentially the text's "feature vectors."
+When processed sets are too large for direct comparison to be efficient, "MinHash signatures" can replace the original sets. MinHash signatures convert text element sets obtained through k-shingling into fixed-length numeric vectors via multiple hash functions. Each number corresponds to the set's minimum value under that hash. The signatures approximate text similarity. **Each shingle element represents a small segment of text content.** So MinHash signatures are essentially the text's "feature vectors."
 
 >Core property: Probability that two sets' MinHash values are equal ≈ their Jaccard similarity
 
 1). **Random permutation**: Randomly sort all possible terms.
-2). **Take minimum**: For terms in set $S$, find the element with the smallest ordinal in the random permutation; its ordinal or hash value is the MinHash value.
+2). **Take minimum**: For terms in set $S$, find the element with the smallest ordinal in the random permutation. Its ordinal or hash value is the MinHash value.
 3). **Generate "signature vector"**: Using $n$ different random permutations (or different hash functions), obtain a signature vector of length $n$:
    $$
    \text{Signature}(S) = [h_1(S), h_2(S), ..., h_n(S)]
@@ -810,24 +810,24 @@ When processed sets are too large for direct comparison to be efficient, "MinHas
 
 **Step 3: LSH Bucketing for Filtering**
 
-Even with "signature vectors," pairwise comparison across millions of documents remains slow. LSH uses **bucketing strategy** to further accelerate.
+Even with "signature vectors," pairwise comparison across millions of documents stays slow. LSH uses a **bucketing strategy** to accelerate further.
 
 **Core idea**: Split the "signature vector" into $b$ **bands**, each band containing $r$ rows.
-Rule: **As long as two documents match完全 in any one band, place them in the same "bucket" as candidate similar pairs.**
+Rule: **As long as two documents match fully in any one band, place them in the same "bucket."**
 
 Suppose the Jaccard similarity of two documents' corresponding sets is $s$. According to MinHash properties, the probability that any single hash function produces equal values for both documents is $s$. Dividing the MinHash signature into $b$ bands, each band containing $r$ rows:
 
-1). Probability of one band完全 matching: $P_\text{band} = s^r$.
+1). Probability of one band fully matching: $P_\text{band} = s^r$.
 2). Probability of one band not matching: $1 - s^r$.
 3). Probability of all b bands not matching: $(1 - s^r)^b$.
 4). **Probability of at least one band matching (candidate similar pair)**: $P_\text{collision} = 1 - (1 - s^r)^b$.
 
-The band-level matching probability in LSH does not use a new similarity metric but rather the probability of overall similarity $s$. Matching events between different bands are mutually independent. These formulas describe the typical S-shaped collision probability curve in LSH, used to distinguish high-similarity from low-similarity documents.
+The band-level matching probability in LSH does not use a new similarity metric. It uses the probability of overall similarity $s$. Matching events between different bands are mutually independent. These formulas describe the typical S-shaped collision probability curve in LSH. The curve distinguishes high-similarity from low-similarity documents.
 
 > This is LSH's **S-curve effect**:
 >
 > - **Low-similarity documents**: Almost never collide.
-> - **High-similarity documents**: Collision probability接近 1.
+> - **High-similarity documents**: Collision probability close to 1.
 
 **Adjusting Thresholds**
 
@@ -836,16 +836,16 @@ The band-level matching probability in LSH does not use a new similarity metric 
    <p>Figure 11.10 Band vs. Similarity Relationship</p>
 </div>
 
-- **Increase r**: Raises the complete-match threshold for individual bands, so only high-similarity documents can possibly collide; threshold shifts right.
-- **Increase b**: Increases the number of "attempts" for collision, so lower-similarity documents may also become candidates; threshold shifts left.
+- **Increase r**: Raises the complete-match threshold for individual bands, so only high-similarity documents can possibly collide. The threshold shifts right.
+- **Increase b**: Increases the number of "attempts" for collision, so lower-similarity documents can also become candidates. The threshold shifts left.
 
 **Three-Step Division of Labor**
 
 | Stage | Problem Solved | Core Cost |
 | ------------- | -------------- | -------------------- |
-| **Feature Extraction** | Text → Mathematical Set | Large space占用 |
+| **Feature Extraction** | Text → Mathematical Set | Large space footprint |
 | **MinHash** | Compress sets while preserving similarity | Estimation error |
-| **LSH** | Avoid exhaustive comparison, achieve sublinear search | Minor漏检 |
+| **LSH** | Avoid exhaustive comparison, achieve sublinear search | Minor missed detections |
 
 > **Feature extraction builds sets, MinHash compresses sets, LSH rapidly filters candidate similar pairs.**
 
@@ -915,11 +915,11 @@ In large-scale data processing, LSH can rapidly filter similar documents.
 
 **Training Data Security**
 
-This [latest research](https://www.pcgamer.com/software/ai/anthropic-reveals-that-as-few-as-250-malicious-documents-are-all-it-takes-to-poison-an-llms-training-data-regardless-of-model-size) conducted by Anthropic (Claude's creator) and the UK AI Safety Institute reveals the vulnerability of LLMs in data security: **the "model poisoning" threshold is far lower than expected**. The study found that regardless of model scale or training data volume, merely **250 malicious documents** are sufficient to implant "backdoor" vulnerabilities in a model. This means malicious actors don't need to control large-scale data; merely implanting specific trigger words (such as gibberish or hidden instructions) can trigger errors in model outputs or establish channels for stealing sensitive data. **This finding emphasizes the extreme importance of严格 auditing data sources and defensive filtering during the LLM training stage.**
+This [latest research](https://www.pcgamer.com/software/ai/anthropic-reveals-that-as-few-as-250-malicious-documents-are-all-it-takes-to-poison-an-llms-training-data-regardless-of-model-size) comes from Anthropic (Claude's creator) and the UK AI Safety Institute. It reveals the vulnerability of LLMs in data security: **the "model poisoning" threshold is far lower than expected**. The study found that model scale and training data volume do not matter. Merely **250 malicious documents** are enough to implant "backdoor" vulnerabilities in a model. This means malicious actors do not need to control large-scale data. Merely implanting specific trigger words (such as gibberish or hidden instructions) can trigger errors in model outputs. It can also open channels for stealing sensitive data. **This finding emphasizes the extreme importance of strict auditing of data sources and defensive filtering during the LLM training stage.**
 
 **Data Usability**
 
-In the new paradigm of [`LLM`-driven scientific research](https://www.weforum.org/stories/2025/12/data-ai-training-synthetic), data is no longer merely a passive record of the historical world but is evolving into a research resource that can be actively designed, generated, and validated. Through automated physical experiment platforms and computationally simulated systems constrained by physical laws (such as Large Quantitative Models, LQM), researchers can construct synthetic data spaces with causal credibility, full-process traceability, and content not yet existing in prior literature. This architecture centered on "data generation capability,"依托 digital twins and virtual experiments (virtual patients, molecular interaction simulations, and complex system simulations), effectively突破了 structural bottlenecks in traditional R&D regarding cost, cycle time, and historical data bias. Consequently, the重心 of scientific research and industrial competition is shifting from "who owns more existing data" to "who can continuously and reliably generate high-value synthetic data," driving paradigm-level transitions in life sciences, financial system modeling, and intelligent manufacturing.
+In the new paradigm of [`LLM`-driven scientific research](https://www.weforum.org/stories/2025/12/data-ai-training-synthetic), data is no longer a passive record of the past. It is evolving into a research resource that teams can actively design, generate, and test. Researchers use automated physical experiment platforms. They also use simulated systems constrained by physical laws (such as Large Quantitative Models, LQM). With these tools, they can construct synthetic data spaces. These spaces have causal credibility and full-process traceability. This architecture centers on data generation capability. It relies on digital twins and virtual experiments (virtual patients, molecular simulations, and complex system simulations). This breaks structural bottlenecks in traditional R&D. So the center of gravity of scientific research and industrial competition is shifting. It moves from "who owns more existing data" to "who can reliably generate high-value synthetic data". That shift drives paradigm-level transitions in life sciences and financial system modeling.
 
 **Data Evaluation and LLM Memorization Behavior**
 
@@ -928,7 +928,7 @@ In the new paradigm of [`LLM`-driven scientific research](https://www.weforum.or
    <p>Figure 11.11 Data Evaluation of LLM Memorization Behavior</p>
 </div>
 
-In the latest [LLM data evaluation research](https://arxiv.org/abs/2503.12072), addressing the insufficient transparency of LLM training data, Information-Guided Probes propose an efficient "black-box" auditing method that requires no access to model internal weights or output probability distributions. This method is based on `Shannon information theory`:
+In the latest [LLM data evaluation research](https://arxiv.org/abs/2503.12072), LLM training data is not transparent enough. Information-Guided Probes propose an efficient "black-box" auditing method. The method requires no access to model internal weights or output probability distributions. It is based on `Shannon information theory`:
 
 $$
 \mathrm{Surprisal}(w_t)
@@ -937,19 +937,19 @@ $$
 
 Where:
 
-- $h_t$ represents the contextual information input to the language model, typically represented by the LLM's hidden states;
-- $w_t$ represents **key tokens with high information content that are artificially removed** from the context, such as specific person names, place names, or specialized terminology;
-- $\mathrm{Surprisal}(w_t)$ represents, **under the Shannon information theory framework**, the amount of information carried by token $w_t$ given context $h_t$. This value expresses the LLM's "degree of surprise" toward $w_t$ — larger values indicate lower model prediction probability for that token, i.e., the token carries higher information content in the current context.
+- $h_t$ represents the contextual information input to the language model, represented by the LLM's hidden states.
+- $w_t$ represents **key tokens that are artificially removed** from the context, such as person names or specialized terms.
+- $\mathrm{Surprisal}(w_t)$ represents, **under the Shannon information theory framework**, the information carried by token $w_t$ given context $h_t$. This value expresses the LLM's "degree of surprise" toward $w_t$. Larger values indicate lower model prediction probability for that token. So the token carries higher information content in the current context.
 
->The information content of a `token` can be understood as the model's prediction difficulty for that token given context. Person names, proper nouns, and domain terminology typically reside in the long-tail region of language distributions — they have large candidate spaces and are difficult to compress through context, thus having low prior prediction probability. Although不易被准确预测 before their appearance, once generated, they often significantly reduce sentence-level semantic uncertainty, thereby bearing the primary information load in language modeling. **In other words, models can typically judge "what type of information should appear here" but难以提前确定 "specifically which one," and high-information-content tokens are precisely the key to helping the model明确 the specific type.**
+>The information content of a `token` is the model's prediction difficulty for that token given context. Person names, proper nouns, and domain terms typically reside in the long-tail region of language distributions. They have large candidate spaces and are difficult to compress through context, so they have low prior prediction probability. They are difficult to predict before their appearance. Yet once generated, they often reduce sentence-level semantic uncertainty. So they bear the primary information load in language modeling. **In other words, models can judge which type of information must appear here, but not which specific one**. High-information-content tokens help the model settle the type.
 
-By identifying and removing tokens with high Surprisal values from input text to construct perturbed contexts, and further observing whether the model, during free generation, can reconstruct these originally low-prior-probability contents at a success rate significantly higher than random or language prior levels, **a statistical evaluation of whether training data memorization traces exist in the model** can be conducted. **Experimental results show** that in tasks such as copyright content identification (novels and news text) and data contamination detection (benchmark leakage), this method demonstrates higher discriminative precision and stronger robustness to filtering and safety mechanisms compared to traditional prefix completion strategies, providing critical technical support for model compliance auditing, author rights protection, and benchmark result authenticity verification.
+First, the method identifies and removes tokens with high Surprisal values from input text to construct perturbed contexts. Then it observes whether the model can reconstruct these contents during free generation. The success rate must beat random or language prior levels. This gives **a statistical evaluation of whether training data memorization traces exist in the model**. **Experimental results show** that this method beats traditional prefix completion strategies. The tested tasks are copyright content identification (novels and news text) and data contamination detection (benchmark leakage). It shows higher discriminative precision and stronger robustness to filtering and safety mechanisms. It provides critical technical support for model compliance auditing, author rights protection, and benchmark result authenticity verification.
 
->It's worth noting that **Information-Guided Probes do not directly prove that models store complete training samples but rather provide statistical evidence for detecting anomalous memorization behavior under "black-box" conditions.**
+>Note that **Information-Guided Probes do not directly prove that models store complete training samples. They provide statistical evidence for detecting anomalous memorization behavior under "black-box" conditions.**
 
 ## Reflection Questions
 
-1) Although we have concepts about quality data, we haven't specifically discussed its actual form — e.g., what characteristics should quality documents possess?
+1) Although we have concepts about quality data, we have not specifically discussed its actual form. For example, what characteristics must quality documents possess?
 
 2) How can data deduplication be performed at the semantic level?
 
