@@ -18,7 +18,7 @@ const LIMITS = { default: 25, procedural: 20 };
 
 const BANNED_MODALS = /\b(should|would|may|might|could)\b/gi;
 const CONTRACTION = /\b(?:it's|don't|doesn't|isn't|aren't|can't|couldn't|won't|wouldn't|shouldn't|hasn't|haven't|we're|they're|you're|that's|there's|let's|we've|i've|i'm)\b/gi;
-const BARE_WORDS = /\b(check|verify|validate|ensure|config|setup|utilize|leverage|in order to|simply|seamlessly|robust|comprehensive|crucial|basically|actually)\b/gi;
+const BARE_WORDS = /\b(check|verify|validate|ensure|config(?!uration)|setup|utilize|leverage|in order to|simply|seamlessly|robust|comprehensive|crucial|basically|actually|delve|unlock|harness|realm|landscape|testament|it is worth noting|in conclusion|not just)\b/gi;
 
 /** Strip code, math, headings-nonsense, and HTML so only prose is linted. */
 function stripNonProse(text) {
@@ -42,6 +42,8 @@ function stripNonProse(text) {
 	out = out.replace(/\$\$[\s\S]*?\$\$/g, ' ');
 	out = out.replace(/\$[^$\n]*\$/g, ' ');
 	out = out.replace(/<[^>]+>/g, ' ');
+	// Product and tool names that contain a flagged word.
+	out = out.replace(/lm-evaluation-harness/g, 'LLMEVAL');
 	return out;
 }
 
